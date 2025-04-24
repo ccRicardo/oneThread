@@ -37,7 +37,9 @@ package com.nageoffer.onethread.spring.base.configuration;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.DependsOn;
 
 /**
  * 动态线程池基础 Spring 配置类
@@ -47,9 +49,16 @@ import org.springframework.context.annotation.Bean;
  * 开发时间：2025-04-23
  */
 @Configurable
+@EnableConfigurationProperties(BootstrapConfigProperties.class)
 public class OneThreadBaseConfiguration {
 
     @Bean
+    public ApplicationContextHolder applicationContextHolder() {
+        return new ApplicationContextHolder();
+    }
+
+    @Bean
+    @DependsOn("applicationContextHolder")
     public OneThreadBeanPostProcessor oneThreadBeanPostProcessor() {
         return new OneThreadBeanPostProcessor();
     }
