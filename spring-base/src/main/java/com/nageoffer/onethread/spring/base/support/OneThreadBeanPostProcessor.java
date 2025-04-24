@@ -34,10 +34,16 @@
 
 package com.nageoffer.onethread.spring.base.support;
 
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ReflectUtil;
 import com.nageoffer.onethread.core.executor.OneThreadExecutor;
 import com.nageoffer.onethread.core.executor.OneThreadRegistry;
 import com.nageoffer.onethread.core.executor.ThreadPoolExecutorProperties;
+import com.nageoffer.onethread.core.executor.support.BlockingQueueTypeEnum;
+import com.nageoffer.onethread.core.executor.support.RejectedPolicyTypeEnum;
 import com.nageoffer.onethread.spring.base.DynamicThreadPool;
+import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -54,7 +60,10 @@ import java.util.concurrent.TimeUnit;
  * 开发时间：2025-04-23
  */
 @Slf4j
+@RequiredArgsConstructor
 public class OneThreadBeanPostProcessor implements BeanPostProcessor {
+
+    private final BootstrapConfigProperties properties;
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
@@ -72,13 +81,49 @@ public class OneThreadBeanPostProcessor implements BeanPostProcessor {
             }
 
             OneThreadExecutor oneThreadExecutor = (OneThreadExecutor) bean;
-            // TODO 需要从配置中心读取动态线程池配置并对线程池进行赋值
+            // 从配置中心读取动态线程池配置并对线程池进行赋值
+            overrideLocalThreadPoolConfig(properties, oneThreadExecutor);
 
             // 注册到动态线程池注册器，后续监控和报警从注册器获取线程池实例。同时，参数动态变更需要依赖 ThreadPoolExecutorProperties 比对是否有边跟
             OneThreadRegistry.put(oneThreadExecutor.getThreadPoolId(), oneThreadExecutor, buildDefaultExecutorProperties(oneThreadExecutor));
         }
 
         return bean;
+    }
+
+    private void overrideLocalThreadPoolConfig(BootstrapConfigProperties properties, OneThreadExecutor oneThreadExecutor) {
+        ThreadPoolExecutorProperties executorProperties = properties.getExecutors()
+                .stream()
+                .filter(each -> Objects.equals(oneThreadExecutor.getThreadPoolId(), each.getThreadPoolId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("The thread pool id does not exist in the configuration."));
+
+        Integer remoteCorePoolSize = executorProperties.getCorePoolSize();
+        Integer remoteMaximumPoolSize = executorProperties.getMaximumPoolSize();
+        Assert.isTrue(remoteCorePoolSize <= remoteMaximumPoolSize, "remoteCorePoolSize must be smaller than remoteMaximumPoolSize.");
+
+        // 如果不清楚为什么有这段逻辑，可以参考 Hippo4j Issue https://github.com/opengoofy/hippo4j/issues/1063
+        int originalMaximumPoolSize = oneThreadExecutor.getMaximumPoolSize();
+        if (remoteCorePoolSize > originalMaximumPoolSize) {
+            oneThreadExecutor.setMaximumPoolSize(remoteMaximumPoolSize);
+            oneThreadExecutor.setCorePoolSize(remoteCorePoolSize);
+        } else {
+            oneThreadExecutor.setCorePoolSize(remoteCorePoolSize);
+            oneThreadExecutor.setMaximumPoolSize(remoteMaximumPoolSize);
+        }
+
+        // 阻塞队列没有常规 set 方法，所以使用反射赋值
+        BlockingQueue workQueue = BlockingQueueTypeEnum.createBlockingQueue(executorProperties.getWorkQueue(), executorProperties.getQueueCapacity());
+        // Java 9+ 的模块系统（JPMS）默认禁止通过反射访问 JDK 内部 API 的私有字段，所以需要配置开放反射权限
+        // 在启动命令中增加以下参数，显式开放 java.util.concurrent 包
+        // IDE 中通过在 VM options 中添加参数：--add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+        // 部署的时候，在启动脚本（如 java -jar 命令）中加入该参数：java -jar --add-opens=java.base/java.util.concurrent=ALL-UNNAMED your-app.jar
+        ReflectUtil.setFieldValue(oneThreadExecutor, "workQueue", workQueue);
+
+        // 赋值动态线程池其他核心参数
+        oneThreadExecutor.setKeepAliveTime(executorProperties.getKeepAliveTime(), TimeUnit.SECONDS);
+        oneThreadExecutor.allowCoreThreadTimeOut(executorProperties.getAllowCoreThreadTimeOut());
+        oneThreadExecutor.setRejectedExecutionHandler(RejectedPolicyTypeEnum.createPolicy(executorProperties.getRejectedHandler()));
     }
 
     private ThreadPoolExecutorProperties buildDefaultExecutorProperties(OneThreadExecutor executor) {

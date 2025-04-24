@@ -32,7 +32,7 @@
  * 本软件受到[山东流年网络科技有限公司]及其许可人的版权保护。
  */
 
-package com.nageoffer.onethread.config.cloud.nacos.starter.config;
+package com.nageoffer.onethread.config.cloud.nacos.starter.configuration;
 
 import com.nageoffer.onethread.config.cloud.nacos.starter.refresher.NacosCloudRefresherHandler;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;

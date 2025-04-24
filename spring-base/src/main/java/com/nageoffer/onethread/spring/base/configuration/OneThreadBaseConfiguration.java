@@ -59,7 +59,7 @@ public class OneThreadBaseConfiguration {
 
     @Bean
     @DependsOn("applicationContextHolder")
-    public OneThreadBeanPostProcessor oneThreadBeanPostProcessor() {
-        return new OneThreadBeanPostProcessor();
+    public OneThreadBeanPostProcessor oneThreadBeanPostProcessor(BootstrapConfigProperties properties) {
+        return new OneThreadBeanPostProcessor(properties);
     }
 }
