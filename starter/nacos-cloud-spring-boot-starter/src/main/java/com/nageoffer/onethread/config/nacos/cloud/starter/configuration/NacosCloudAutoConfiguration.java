@@ -36,14 +36,8 @@ package com.nageoffer.onethread.config.nacos.cloud.starter.configuration;
 
 import com.nageoffer.onethread.config.nacos.cloud.starter.refresher.NacosCloudRefresherHandler;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
-import com.nageoffer.onethread.spring.base.configuration.OneThreadBaseConfiguration;
-import com.nageoffer.onethread.spring.base.enable.MarkerConfiguration;
 import org.springframework.beans.factory.annotation.Configurable;
-import org.springframework.boot.autoconfigure.AutoConfigureAfter;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 
 /**
  * Nacos Cloud 版本自动装配
@@ -53,10 +47,6 @@ import org.springframework.context.annotation.Import;
  * 开发时间：2025-04-24
  */
 @Configurable
-@ConditionalOnBean(MarkerConfiguration.Marker.class)
-@Import(OneThreadBaseConfiguration.class)
-@AutoConfigureAfter(OneThreadBaseConfiguration.class)
-@ConditionalOnProperty(prefix = BootstrapConfigProperties.PREFIX, value = "enable", matchIfMissing = true, havingValue = "true")
 public class NacosCloudAutoConfiguration {
 
     @Bean
