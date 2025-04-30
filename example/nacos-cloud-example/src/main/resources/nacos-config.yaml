@@ -17,6 +17,8 @@ onethread:
       queue-capacity: 10000
       rejected-handler: CallerRunsPolicy
       allow-core-thread-time-out: false
+      notify:
+        receives: xxx
     - thread-pool-id: onethread-consumer
       core-pool-size: 10
       maximum-pool-size: 20
@@ -25,3 +27,5 @@ onethread:
       queue-capacity: 1024
       rejected-handler: AbortPolicy
       allow-core-thread-time-out: true
+      notify:
+        receives: xxx

@@ -35,6 +35,7 @@
 package com.nageoffer.onethread.config.apollo.starter.configuration;
 
 import com.nageoffer.onethread.config.apollo.starter.refresher.ApolloRefresherHandler;
+import com.nageoffer.onethread.core.notification.service.DingTalkMessageService;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.context.annotation.Bean;
@@ -50,7 +51,8 @@ import org.springframework.context.annotation.Bean;
 public class ApolloAutoConfiguration {
 
     @Bean
-    public ApolloRefresherHandler apolloRefresherHandler(BootstrapConfigProperties properties) {
-        return new ApolloRefresherHandler(properties);
+    public ApolloRefresherHandler apolloRefresherHandler(BootstrapConfigProperties properties,
+                                                         DingTalkMessageService messageService) {
+        return new ApolloRefresherHandler(properties, messageService);
     }
 }

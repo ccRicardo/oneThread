@@ -36,6 +36,9 @@ spring:
     name: nacos-cloud-example
   config:
     import: optional:nacos:onethread-nacos-cloud-example${unique-name:}.yaml
+  profiles:
+    active: dev
+
   cloud:
     nacos:
       config:

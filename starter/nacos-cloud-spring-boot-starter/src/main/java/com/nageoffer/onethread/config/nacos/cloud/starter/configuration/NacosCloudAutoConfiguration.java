@@ -35,6 +35,7 @@
 package com.nageoffer.onethread.config.nacos.cloud.starter.configuration;
 
 import com.nageoffer.onethread.config.nacos.cloud.starter.refresher.NacosCloudRefresherHandler;
+import com.nageoffer.onethread.core.notification.service.DingTalkMessageService;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.context.annotation.Bean;
@@ -50,7 +51,8 @@ import org.springframework.context.annotation.Bean;
 public class NacosCloudAutoConfiguration {
 
     @Bean
-    public NacosCloudRefresherHandler nacosCloudRefresherHandler(BootstrapConfigProperties properties) {
-        return new NacosCloudRefresherHandler(properties);
+    public NacosCloudRefresherHandler nacosCloudRefresherHandler(BootstrapConfigProperties properties,
+                                                                 DingTalkMessageService messageService) {
+        return new NacosCloudRefresherHandler(properties, messageService);
     }
 }

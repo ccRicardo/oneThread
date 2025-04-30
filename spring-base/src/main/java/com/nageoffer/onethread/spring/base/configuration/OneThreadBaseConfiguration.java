@@ -34,6 +34,7 @@
 
 package com.nageoffer.onethread.spring.base.configuration;
 
+import com.nageoffer.onethread.core.notification.service.DingTalkMessageService;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -61,5 +62,10 @@ public class OneThreadBaseConfiguration {
     @DependsOn("applicationContextHolder")
     public OneThreadBeanPostProcessor oneThreadBeanPostProcessor(BootstrapConfigProperties properties) {
         return new OneThreadBeanPostProcessor(properties);
+    }
+
+    @Bean
+    public DingTalkMessageService dingTalkMessageService() {
+        return new DingTalkMessageService();
     }
 }

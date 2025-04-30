@@ -36,6 +36,8 @@ spring:
     name: apollo-example
   config:
     import: optional:apollo://application
+  profiles:
+    active: dev
 
 app:
   id: onethread-apollo-example${unique-name:}
