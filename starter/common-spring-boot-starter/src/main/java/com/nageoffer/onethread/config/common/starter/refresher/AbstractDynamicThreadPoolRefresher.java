@@ -34,6 +34,7 @@
 
 package com.nageoffer.onethread.config.common.starter.refresher;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import com.nageoffer.onethread.core.executor.OneThreadRegistry;
@@ -140,7 +141,7 @@ public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationR
             holder.setExecutorProperties(remoteProperties);
 
             // 发送线程池配置变更消息通知
-            sendThreadPoolConfigChangeMessage(originalProperties, remoteProperties);
+            sendThreadPoolConfigChangeMessage(properties, originalProperties, remoteProperties);
 
             // 打印线程池配置变更日志
             log.info(CHANGE_THREAD_POOL_TEXT,
@@ -245,7 +246,8 @@ public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationR
     }
 
     @SneakyThrows
-    private void sendThreadPoolConfigChangeMessage(ThreadPoolExecutorProperties originalProperties,
+    private void sendThreadPoolConfigChangeMessage(BootstrapConfigProperties properties,
+                                                   ThreadPoolExecutorProperties originalProperties,
                                                    ThreadPoolExecutorProperties remoteProperties) {
         Environment environment = ApplicationContextHolder.getBean(Environment.class);
         String active = environment.getProperty("spring.profiles.active", "dev");
@@ -267,6 +269,7 @@ public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationR
                 .workQueue(originalProperties.getWorkQueue())
                 .changes(changes)
                 .updateTime(DateUtil.now())
+                .notifiers(BeanUtil.toBean(properties.getNotifiers(), ThreadPoolConfigChangeDTO.NotifierConfig.class))
                 .build();
         messageService.sendChangeMessage(configChangeDTO);
     }
