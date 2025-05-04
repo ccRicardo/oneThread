@@ -32,45 +32,91 @@
  * 本软件受到[山东流年网络科技有限公司]及其许可人的版权保护。
  */
 
-package com.nageoffer.onethread.spring.base.parser;
+package com.nageoffer.onethread.core.config;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collections;
+import com.nageoffer.onethread.core.executor.ThreadPoolExecutorProperties;
+import com.nageoffer.onethread.core.parser.ConfigFileTypeEnum;
+import lombok.Data;
+
 import java.util.List;
-import java.util.Map;
 
 /**
- * 配置解析器处理器
+ * oneThread 配置中心参数
  * <p>
  * 作者：马丁
  * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
- * 开发时间：2025-04-24
+ * 开发时间：2025-04-23
  */
-public final class ConfigParserHandler {
+@Data
+public class BootstrapConfigProperties {
 
-    private static final List<ConfigParser> PARSERS = new ArrayList<>();
+    public static final String PREFIX = "onethread";
 
-    private ConfigParserHandler() {
-        PARSERS.add(new YamlConfigParser());
-        PARSERS.add(new PropertiesConfigParser());
+    /**
+     * 是否开启动态线程池开关
+     */
+    private Boolean enable = Boolean.TRUE;
+
+    /**
+     * Nacos 配置文件
+     */
+    private NacosConfig nacos;
+
+    /**
+     * Apollo 配置文件
+     */
+    private ApolloConfig apollo;
+
+    /**
+     * Nacos 远程配置文件格式类型
+     */
+    private ConfigFileTypeEnum configFileType;
+
+    /**
+     * 通知配置
+     */
+    private NotifyPlatformsConfig notifyPlatforms;
+
+    /**
+     * 线程池配置集合
+     */
+    private List<ThreadPoolExecutorProperties> executors;
+
+    @Data
+    public static class NotifyPlatformsConfig {
+
+        /**
+         * 通知类型，比如：DING
+         */
+        private String platform;
+
+        /**
+         * 完整 WebHook 地址
+         */
+        private String url;
     }
 
-    public Map<Object, Object> parseConfig(String content, ConfigFileTypeEnum type) throws IOException {
-        for (ConfigParser parser : PARSERS) {
-            if (parser.supports(type)) {
-                return parser.doParse(content);
-            }
-        }
-        return Collections.emptyMap();
+    @Data
+    public static class NacosConfig {
+
+        private String dataId;
+
+        private String group;
     }
 
-    public static ConfigParserHandler getInstance() {
-        return ConfigParserHandlerHolder.INSTANCE;
+    @Data
+    public static class ApolloConfig {
+
+        private String namespace;
     }
 
-    private static class ConfigParserHandlerHolder {
+    private static BootstrapConfigProperties INSTANCE = new BootstrapConfigProperties();
 
-        private static final ConfigParserHandler INSTANCE = new ConfigParserHandler();
+    public static BootstrapConfigProperties getInstance() {
+        return INSTANCE;
+    }
+
+    public static void setInstance(BootstrapConfigProperties properties) {
+        INSTANCE = properties;
     }
 }

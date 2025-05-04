@@ -36,7 +36,8 @@ package com.nageoffer.onethread.config.nacos.cloud.starter.configuration;
 
 import com.nageoffer.onethread.config.nacos.cloud.starter.refresher.NacosCloudRefresherHandler;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
-import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
+import com.nageoffer.onethread.spring.base.enable.MarkerConfiguration;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

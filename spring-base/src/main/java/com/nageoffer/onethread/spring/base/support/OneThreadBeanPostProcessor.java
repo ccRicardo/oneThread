@@ -42,7 +42,7 @@ import com.nageoffer.onethread.core.executor.ThreadPoolExecutorProperties;
 import com.nageoffer.onethread.core.executor.support.BlockingQueueTypeEnum;
 import com.nageoffer.onethread.core.executor.support.RejectedPolicyTypeEnum;
 import com.nageoffer.onethread.spring.base.DynamicThreadPool;
-import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;

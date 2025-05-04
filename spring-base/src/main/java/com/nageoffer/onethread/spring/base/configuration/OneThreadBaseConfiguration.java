@@ -34,11 +34,11 @@
 
 package com.nageoffer.onethread.spring.base.configuration;
 
+import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
 import org.springframework.beans.factory.annotation.Configurable;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.DependsOn;
 
@@ -50,7 +50,6 @@ import org.springframework.context.annotation.DependsOn;
  * 开发时间：2025-04-23
  */
 @Configurable
-@EnableConfigurationProperties(BootstrapConfigProperties.class)
 public class OneThreadBaseConfiguration {
 
     @Bean

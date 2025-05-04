@@ -32,34 +32,45 @@
  * 本软件受到[山东流年网络科技有限公司]及其许可人的版权保护。
  */
 
-package com.nageoffer.onethread.spring.base.parser;
-
-import cn.hutool.core.collection.CollectionUtil;
+package com.nageoffer.onethread.core.parser;
 
 import java.io.IOException;
-import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 
 /**
- * Properties 类型配置文件解析器
+ * 配置解析器处理器
  * <p>
  * 作者：马丁
  * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
  * 开发时间：2025-04-24
  */
-public class PropertiesConfigParser extends AbstractConfigParser {
+public final class ConfigParserHandler {
 
-    @Override
-    public Map<Object, Object> doParse(String content) throws IOException {
-        Properties properties = new Properties();
-        properties.load(new StringReader(content));
-        return properties;
+    private static final List<ConfigParser> PARSERS = new ArrayList<>();
+
+    private ConfigParserHandler() {
+        PARSERS.add(new YamlConfigParser());
+        PARSERS.add(new PropertiesConfigParser());
     }
 
-    @Override
-    public List<ConfigFileTypeEnum> getConfigFileTypes() {
-        return CollectionUtil.newArrayList(ConfigFileTypeEnum.PROPERTIES);
+    public Map<Object, Object> parseConfig(String content, ConfigFileTypeEnum type) throws IOException {
+        for (ConfigParser parser : PARSERS) {
+            if (parser.supports(type)) {
+                return parser.doParse(content);
+            }
+        }
+        return Collections.emptyMap();
+    }
+
+    public static ConfigParserHandler getInstance() {
+        return ConfigParserHandlerHolder.INSTANCE;
+    }
+
+    private static class ConfigParserHandlerHolder {
+
+        private static final ConfigParserHandler INSTANCE = new ConfigParserHandler();
     }
 }

@@ -42,7 +42,7 @@ import com.nageoffer.onethread.config.common.starter.refresher.AbstractDynamicTh
 import com.nageoffer.onethread.core.executor.support.BlockingQueueTypeEnum;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.core.toolkit.ThreadPoolExecutorBuilder;
-import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import lombok.extern.slf4j.Slf4j;
 

@@ -41,7 +41,7 @@ import com.ctrip.framework.apollo.ConfigService;
 import com.ctrip.framework.apollo.core.enums.ConfigFileFormat;
 import com.nageoffer.onethread.config.common.starter.refresher.AbstractDynamicThreadPoolRefresher;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
-import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
