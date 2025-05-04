@@ -44,7 +44,7 @@ import com.nageoffer.onethread.core.executor.support.BlockingQueueTypeEnum;
 import com.nageoffer.onethread.core.executor.support.RejectedPolicyTypeEnum;
 import com.nageoffer.onethread.core.executor.support.ResizableCapacityLinkedBlockingQueue;
 import com.nageoffer.onethread.core.notification.dto.ThreadPoolConfigChangeDTO;
-import com.nageoffer.onethread.core.notification.service.DingTalkMessageService;
+import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
 import com.nageoffer.onethread.spring.base.parser.ConfigParserHandler;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
@@ -83,7 +83,7 @@ import static com.nageoffer.onethread.core.constant.Constants.CHANGE_THREAD_POOL
 public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationRunner {
 
     protected final BootstrapConfigProperties properties;
-    protected final DingTalkMessageService messageService;
+    protected final NotifierDispatcher notifierDispatcher;
 
     /**
      * 注册配置变更监听器，由子类实现具体逻辑
@@ -271,6 +271,6 @@ public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationR
                 .updateTime(DateUtil.now())
                 .notifyPlatforms(BeanUtil.toBean(properties.getNotifyPlatforms(), ThreadPoolConfigChangeDTO.NotifyPlatformsConfig.class))
                 .build();
-        messageService.sendChangeMessage(configChangeDTO);
+        notifierDispatcher.sendChangeMessage(configChangeDTO);
     }
 }

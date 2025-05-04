@@ -34,7 +34,7 @@
 
 package com.nageoffer.onethread.spring.base.configuration;
 
-import com.nageoffer.onethread.core.notification.service.DingTalkMessageService;
+import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -65,7 +65,7 @@ public class OneThreadBaseConfiguration {
     }
 
     @Bean
-    public DingTalkMessageService dingTalkMessageService() {
-        return new DingTalkMessageService();
+    public NotifierDispatcher notifierDispatcher() {
+        return new NotifierDispatcher();
     }
 }

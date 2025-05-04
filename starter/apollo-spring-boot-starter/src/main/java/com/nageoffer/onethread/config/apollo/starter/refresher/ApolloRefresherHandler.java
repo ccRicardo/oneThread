@@ -40,7 +40,7 @@ import com.ctrip.framework.apollo.ConfigFile;
 import com.ctrip.framework.apollo.ConfigService;
 import com.ctrip.framework.apollo.core.enums.ConfigFileFormat;
 import com.nageoffer.onethread.config.common.starter.refresher.AbstractDynamicThreadPoolRefresher;
-import com.nageoffer.onethread.core.notification.service.DingTalkMessageService;
+import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -55,8 +55,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j(topic = "OneThreadConfigRefresher")
 public class ApolloRefresherHandler extends AbstractDynamicThreadPoolRefresher {
 
-    public ApolloRefresherHandler(BootstrapConfigProperties properties, DingTalkMessageService messageService) {
-        super(properties, messageService);
+    public ApolloRefresherHandler(BootstrapConfigProperties properties, NotifierDispatcher notifierDispatcher) {
+        super(properties, notifierDispatcher);
     }
 
     @SneakyThrows
