@@ -38,6 +38,8 @@ import com.nageoffer.onethread.config.nacos.cloud.starter.refresher.NacosCloudRe
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.configuration.BootstrapConfigProperties;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 
 /**
@@ -48,6 +50,8 @@ import org.springframework.context.annotation.Bean;
  * 开发时间：2025-04-24
  */
 @Configurable
+@ConditionalOnBean(MarkerConfiguration.Marker.class)
+@ConditionalOnProperty(prefix = BootstrapConfigProperties.PREFIX, value = "enable", matchIfMissing = true, havingValue = "true")
 public class NacosCloudAutoConfiguration {
 
     @Bean
