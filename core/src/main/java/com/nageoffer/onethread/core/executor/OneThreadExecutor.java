@@ -118,7 +118,7 @@ public class OneThreadExecutor extends ThreadPoolExecutor {
                 .newProxyInstance(
                         handler.getClass().getClassLoader(),
                         new Class[]{RejectedExecutionHandler.class},
-                        new RejectedProxyInvocationHandler(handler, threadPoolId, rejectCount)
+                        new RejectedProxyInvocationHandler(handler, rejectCount)
                 );
         super.setRejectedExecutionHandler(rejectedProxy);
     }
