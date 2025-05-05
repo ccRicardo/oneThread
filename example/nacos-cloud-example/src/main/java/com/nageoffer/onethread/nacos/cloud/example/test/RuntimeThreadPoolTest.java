@@ -84,13 +84,20 @@ public class RuntimeThreadPoolTest {
      */
     private void simulateHighActiveThreadUsage() {
         for (int i = 0; i < MAX_TASK; i++) {
-            onethreadProducer.execute(() -> {
-                try {
-                    TimeUnit.SECONDS.sleep(30); // 模拟长时间执行
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            });
+            try {
+                onethreadProducer.execute(() -> {
+                    try {
+                        TimeUnit.SECONDS.sleep(Integer.MAX_VALUE); // 模拟长时间执行
+                    } catch (InterruptedException e) {
+                        System.out.println("Thread " + Thread.currentThread().getName() + " interrupted");
+                        Thread.currentThread().interrupt();
+                    } catch (Exception ignored) {
+                        System.out.println("Thread " + Thread.currentThread().getName() + " Exception");
+                    }
+                });
+            } catch (Exception ignored) {
+                System.out.println("Thread " + Thread.currentThread().getName() + " Exception");
+            }
         }
     }
 
@@ -99,13 +106,18 @@ public class RuntimeThreadPoolTest {
      */
     private void simulateQueueUsageHigh() {
         for (int i = 0; i < MAX_TASK; i++) {
-            onethreadConsumer.execute(() -> {
-                try {
-                    TimeUnit.SECONDS.sleep(30); // 模拟一直阻塞
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            });
+            try {
+                onethreadConsumer.execute(() -> {
+                    try {
+                        TimeUnit.SECONDS.sleep(Integer.MAX_VALUE); // 模拟长时间执行
+                    } catch (InterruptedException e) {
+                        System.out.println("Thread " + Thread.currentThread().getName() + " interrupted");
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            } catch (Exception ignored) {
+                System.out.println("Thread " + Thread.currentThread().getName() + " Exception");
+            }
         }
     }
 }
