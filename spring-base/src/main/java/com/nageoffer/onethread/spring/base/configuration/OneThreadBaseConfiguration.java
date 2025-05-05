@@ -36,6 +36,7 @@ package com.nageoffer.onethread.spring.base.configuration;
 
 import com.nageoffer.onethread.core.alarm.ThreadPoolAlarmChecker;
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.monitor.ThreadPoolMonitor;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
@@ -78,5 +79,10 @@ public class OneThreadBaseConfiguration {
     @Bean(initMethod = "start", destroyMethod = "stop")
     public ThreadPoolAlarmChecker threadPoolAlarmChecker(NotifierDispatcher notifierDispatcher) {
         return new ThreadPoolAlarmChecker(notifierDispatcher);
+    }
+
+    @Bean(initMethod = "start", destroyMethod = "stop")
+    public ThreadPoolMonitor threadPoolMonitor() {
+        return new ThreadPoolMonitor();
     }
 }
