@@ -35,6 +35,7 @@
 package com.nageoffer.onethread.core.notification.service;
 
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.notification.dto.ThreadPoolAlarmNotifyDTO;
 import com.nageoffer.onethread.core.notification.dto.ThreadPoolConfigChangeDTO;
 
 import java.util.HashMap;
@@ -66,6 +67,16 @@ public class NotifierDispatcher implements NotifierService {
                 .map(each -> NOTIFIER_SERVICE_MAP.get(each));
         if (notifierService.isPresent()) {
             notifierService.get().sendChangeMessage(configChange);
+        }
+    }
+
+    @Override
+    public void sendAlarmMessage(ThreadPoolAlarmNotifyDTO alarm) {
+        Optional<NotifierService> notifierService = Optional.ofNullable(BootstrapConfigProperties.getInstance().getNotifyPlatforms())
+                .map(BootstrapConfigProperties.NotifyPlatformsConfig::getPlatform)
+                .map(each -> NOTIFIER_SERVICE_MAP.get(each));
+        if (notifierService.isPresent()) {
+            notifierService.get().sendAlarmMessage(alarm);
         }
     }
 }
