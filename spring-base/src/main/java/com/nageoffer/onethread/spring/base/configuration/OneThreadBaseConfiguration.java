@@ -39,6 +39,7 @@ import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
+import com.nageoffer.onethread.spring.base.support.SpringPropertiesLoader;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.DependsOn;
@@ -69,8 +70,13 @@ public class OneThreadBaseConfiguration {
         return new NotifierDispatcher();
     }
 
+    @Bean
+    public SpringPropertiesLoader springPropertiesLoader() {
+        return new SpringPropertiesLoader();
+    }
+
     @Bean(initMethod = "start", destroyMethod = "stop")
-    public ThreadPoolAlarmChecker threadPoolAlarmChecker() {
-        return new ThreadPoolAlarmChecker();
+    public ThreadPoolAlarmChecker threadPoolAlarmChecker(NotifierDispatcher notifierDispatcher) {
+        return new ThreadPoolAlarmChecker(notifierDispatcher);
     }
 }
