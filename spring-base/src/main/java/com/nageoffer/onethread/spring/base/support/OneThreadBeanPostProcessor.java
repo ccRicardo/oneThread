@@ -82,22 +82,22 @@ public class OneThreadBeanPostProcessor implements BeanPostProcessor {
 
             OneThreadExecutor oneThreadExecutor = (OneThreadExecutor) bean;
             // 从配置中心读取动态线程池配置并对线程池进行赋值
-            overrideLocalThreadPoolConfig(properties, oneThreadExecutor);
+            ThreadPoolExecutorProperties executorProperties = properties.getExecutors()
+                    .stream()
+                    .filter(each -> Objects.equals(oneThreadExecutor.getThreadPoolId(), each.getThreadPoolId()))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("The thread pool id does not exist in the configuration."));
+
+            overrideLocalThreadPoolConfig(executorProperties, oneThreadExecutor);
 
             // 注册到动态线程池注册器，后续监控和报警从注册器获取线程池实例。同时，参数动态变更需要依赖 ThreadPoolExecutorProperties 比对是否有边跟
-            OneThreadRegistry.put(oneThreadExecutor.getThreadPoolId(), oneThreadExecutor, buildDefaultExecutorProperties(oneThreadExecutor));
+            OneThreadRegistry.putHolder(oneThreadExecutor.getThreadPoolId(), oneThreadExecutor, executorProperties);
         }
 
         return bean;
     }
 
-    private void overrideLocalThreadPoolConfig(BootstrapConfigProperties properties, OneThreadExecutor oneThreadExecutor) {
-        ThreadPoolExecutorProperties executorProperties = properties.getExecutors()
-                .stream()
-                .filter(each -> Objects.equals(oneThreadExecutor.getThreadPoolId(), each.getThreadPoolId()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("The thread pool id does not exist in the configuration."));
-
+    private void overrideLocalThreadPoolConfig(ThreadPoolExecutorProperties executorProperties, OneThreadExecutor oneThreadExecutor) {
         Integer remoteCorePoolSize = executorProperties.getCorePoolSize();
         Integer remoteMaximumPoolSize = executorProperties.getMaximumPoolSize();
         Assert.isTrue(remoteCorePoolSize <= remoteMaximumPoolSize, "remoteCorePoolSize must be smaller than remoteMaximumPoolSize.");
@@ -124,23 +124,5 @@ public class OneThreadBeanPostProcessor implements BeanPostProcessor {
         oneThreadExecutor.setKeepAliveTime(executorProperties.getKeepAliveTime(), TimeUnit.SECONDS);
         oneThreadExecutor.allowCoreThreadTimeOut(executorProperties.getAllowCoreThreadTimeOut());
         oneThreadExecutor.setRejectedExecutionHandler(RejectedPolicyTypeEnum.createPolicy(executorProperties.getRejectedHandler()));
-    }
-
-    private ThreadPoolExecutorProperties buildDefaultExecutorProperties(OneThreadExecutor executor) {
-        BlockingQueue<Runnable> blockingQueue = executor.getQueue();
-        int queueSize = blockingQueue.size();
-        String queueType = blockingQueue.getClass().getSimpleName();
-        int remainingCapacity = blockingQueue.remainingCapacity();
-        int queueCapacity = queueSize + remainingCapacity;
-        ThreadPoolExecutorProperties executorProperties = new ThreadPoolExecutorProperties();
-        executorProperties.setCorePoolSize(executor.getCorePoolSize())
-                .setMaximumPoolSize(executor.getMaximumPoolSize())
-                .setAllowCoreThreadTimeOut(executor.allowsCoreThreadTimeOut())
-                .setKeepAliveTime(executor.getKeepAliveTime(TimeUnit.SECONDS))
-                .setWorkQueue(queueType)
-                .setQueueCapacity(queueCapacity)
-                .setRejectedHandler(executor.getRejectedExecutionHandler().getClass().getSimpleName())
-                .setThreadPoolId(executor.getThreadPoolId());
-        return executorProperties;
     }
 }
