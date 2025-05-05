@@ -22,6 +22,10 @@ onethread:
       allow-core-thread-time-out: false
       notify:
         receives: xxx
+      alarm:
+        enable: true
+        queue-threshold: 80
+        active-threshold: 80
     - thread-pool-id: onethread-consumer
       core-pool-size: 10
       maximum-pool-size: 20
@@ -32,3 +36,7 @@ onethread:
       allow-core-thread-time-out: true
       notify:
         receives: xxx
+      alarm:
+        enable: true
+        queue-threshold: 80
+        active-threshold: 80
