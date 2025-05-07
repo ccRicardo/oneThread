@@ -22,6 +22,7 @@ onethread:
       allow-core-thread-time-out: false
       notify:
         receives: xxx
+        interval: 5
       alarm:
         enable: true
         queue-threshold: 80
@@ -36,6 +37,7 @@ onethread:
       allow-core-thread-time-out: true
       notify:
         receives: xxx
+        interval: 5
       alarm:
         enable: true
         queue-threshold: 80
