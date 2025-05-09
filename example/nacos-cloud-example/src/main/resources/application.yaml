@@ -50,3 +50,16 @@ spring:
           - data-id: onethread-nacos-cloud-example${unique-name:}.yaml
             group: DEFAULT_GROUP
             refresh: true
+
+# 开启 actuator endpoint 指标暴露
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - prometheus             # 暴露 Prometheus 端点
+  metrics:
+    prometheus:
+      metrics:
+        export:
+          enabled: true            # 启用 Prometheus 导出
