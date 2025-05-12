@@ -60,6 +60,7 @@ public class DynamicThreadPoolConfiguration {
                 .corePoolSize(2)
                 .maximumPoolSize(4)
                 .keepAliveTime(9999L)
+                .awaitTerminationMillis(5000L)
                 .workQueueType(BlockingQueueTypeEnum.SYNCHRONOUS_QUEUE)
                 .threadFactory("onethread-producer_")
                 .rejectedHandler(new ThreadPoolExecutor.CallerRunsPolicy())
