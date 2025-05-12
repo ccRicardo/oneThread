@@ -34,6 +34,7 @@
 
 package com.nageoffer.onethread.core.toolkit;
 
+import cn.hutool.core.lang.Assert;
 import com.nageoffer.onethread.core.executor.OneThreadExecutor;
 import com.nageoffer.onethread.core.executor.support.BlockingQueueTypeEnum;
 import lombok.Getter;
@@ -63,27 +64,27 @@ public class ThreadPoolExecutorBuilder {
     /**
      * 核心线程数
      */
-    private Integer corePoolSize;
+    private Integer corePoolSize = Runtime.getRuntime().availableProcessors();
 
     /**
      * 最大线程数
      */
-    private Integer maximumPoolSize;
+    private Integer maximumPoolSize = corePoolSize >> 1;
 
     /**
      * 阻塞队列类型
      */
-    private BlockingQueueTypeEnum workQueueType;
+    private BlockingQueueTypeEnum workQueueType = BlockingQueueTypeEnum.LINKED_BLOCKING_QUEUE;
 
     /**
      * 队列容量
      */
-    private Integer workQueueCapacity;
+    private Integer workQueueCapacity = 4096;
 
     /**
      * 拒绝策略
      */
-    private RejectedExecutionHandler rejectedHandler;
+    private RejectedExecutionHandler rejectedHandler = new ThreadPoolExecutor.AbortPolicy();
 
     /**
      * 线程工厂
@@ -93,17 +94,17 @@ public class ThreadPoolExecutorBuilder {
     /**
      * 线程空闲存活时间（单位：秒）
      */
-    private Long keepAliveTime;
+    private Long keepAliveTime = 30000L;
 
     /**
      * 是否允许核心线程超时
      */
-    private boolean allowCoreThreadTimeOut;
+    private boolean allowCoreThreadTimeOut = false;
 
     /**
      * 动态线程池标识
      */
-    private boolean dynamicPool;
+    private boolean dynamicPool = false;
 
     /**
      * 最大等待时间
@@ -261,6 +262,8 @@ public class ThreadPoolExecutorBuilder {
         BlockingQueue<Runnable> blockingQueue = BlockingQueueTypeEnum.createBlockingQueue(workQueueType.getName(), workQueueCapacity);
         RejectedExecutionHandler rejectedHandler = Optional.ofNullable(this.rejectedHandler)
                 .orElseGet(() -> new ThreadPoolExecutor.AbortPolicy());
+
+        Assert.notNull(threadFactory, "The thread factory cannot be null.");
 
         ThreadPoolExecutor threadPoolExecutor;
         if (dynamicPool) {
