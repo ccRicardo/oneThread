@@ -8,6 +8,12 @@ onethread:
     # 比如我的 unique-name 为 -ding-ma，此处 data-id 就是 onethread-nacos-cloud-example-ding-ma.yaml
     group: DEFAULT_GROUP
   config-file-type: yaml
+  web:
+    core-pool-size: 10
+    maximum-pool-size: 200
+    keep-alive-time: 60
+    notify:
+      receives: xxx
   notify-platforms:
     platform: DING
     url: 钉钉机器人完整Webhook，比如：https://oapi.dingtalk.com/robot/send?access_token=xxx

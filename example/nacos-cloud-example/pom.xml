@@ -22,6 +22,12 @@
         </dependency>
 
         <dependency>
+            <groupId>com.nageoffer.onethread</groupId>
+            <artifactId>onethread-web-spring-boot-starter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
