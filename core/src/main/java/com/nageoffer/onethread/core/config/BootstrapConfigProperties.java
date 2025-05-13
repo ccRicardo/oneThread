@@ -36,7 +36,9 @@ package com.nageoffer.onethread.core.config;
 
 import com.nageoffer.onethread.core.executor.ThreadPoolExecutorProperties;
 import com.nageoffer.onethread.core.parser.ConfigFileTypeEnum;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -66,6 +68,11 @@ public class BootstrapConfigProperties {
      * Apollo 配置文件
      */
     private ApolloConfig apollo;
+
+    /**
+     * Web 线程池配置
+     */
+    private WebThreadPoolExecutorConfig web;
 
     /**
      * Nacos 远程配置文件格式类型
@@ -132,6 +139,41 @@ public class BootstrapConfigProperties {
     public static class ApolloConfig {
 
         private String namespace;
+    }
+
+    @Data
+    public static class WebThreadPoolExecutorConfig {
+
+        /**
+         * 核心线程数
+         */
+        private Integer corePoolSize;
+
+        /**
+         * 最大线程数
+         */
+        private Integer maximumPoolSize;
+
+        /**
+         * 线程空闲存活时间（单位：秒）
+         */
+        private Long keepAliveTime;
+
+        /**
+         * 通知配置
+         */
+        private NotifyConfig notify;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class NotifyConfig {
+
+        /**
+         * 接收人集合
+         */
+        private String receives;
     }
 
     private static BootstrapConfigProperties INSTANCE = new BootstrapConfigProperties();

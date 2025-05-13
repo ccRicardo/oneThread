@@ -40,6 +40,7 @@ import com.alibaba.fastjson2.JSON;
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.core.notification.dto.ThreadPoolAlarmNotifyDTO;
 import com.nageoffer.onethread.core.notification.dto.ThreadPoolConfigChangeDTO;
+import com.nageoffer.onethread.core.notification.dto.WebThreadPoolConfigChangeDTO;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,6 +50,7 @@ import java.util.Map;
 
 import static com.nageoffer.onethread.core.constant.Constants.DING_ALARM_NOTIFY_MESSAGE_TEXT;
 import static com.nageoffer.onethread.core.constant.Constants.DING_CONFIG_CHANGE_MESSAGE_TEXT;
+import static com.nageoffer.onethread.core.constant.Constants.DING_CONFIG_WEB_CHANGE_MESSAGE_TEXT;
 
 /**
  * 钉钉消息通知服务
@@ -86,6 +88,27 @@ public class DingTalkMessageService implements NotifierService {
 
         List<String> atMobiles = CollectionUtil.newArrayList(configChangeDTO.getReceives().split(","));
         sendDingTalkMarkdownMessage("动态线程池通知", text, atMobiles);
+    }
+
+    @Override
+    public void sendWebChangeMessage(WebThreadPoolConfigChangeDTO configChangeDTO) {
+        Map<String, WebThreadPoolConfigChangeDTO.ChangePair<?>> changes = configChangeDTO.getChanges();
+        String webContainerName = configChangeDTO.getWebContainerName();
+        String text = String.format(
+                DING_CONFIG_WEB_CHANGE_MESSAGE_TEXT,
+                configChangeDTO.getActive().toUpperCase(),
+                webContainerName,
+                configChangeDTO.getIdentify() + ":" + configChangeDTO.getApplicationName(),
+                changes.get("corePoolSize").getBefore() + " ➲ " + changes.get("corePoolSize").getAfter(),
+                changes.get("maximumPoolSize").getBefore() + " ➲ " + changes.get("maximumPoolSize").getAfter(),
+                changes.get("keepAliveTime").getBefore() + " ➲ " + changes.get("keepAliveTime").getAfter(),
+                configChangeDTO.getReceives(),
+                webContainerName,
+                configChangeDTO.getUpdateTime()
+        );
+
+        List<String> atMobiles = CollectionUtil.newArrayList(configChangeDTO.getReceives().split(","));
+        sendDingTalkMarkdownMessage(webContainerName + "线程池通知", text, atMobiles);
     }
 
     @Override
