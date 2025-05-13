@@ -11,6 +11,7 @@
 	<packaging>pom</packaging>
 
 	<modules>
+		<module>adapter</module>
 		<module>nacos-cloud-spring-boot-starter</module>
 		<module>apollo-spring-boot-starter</module>
 		<module>common-spring-boot-starter</module>

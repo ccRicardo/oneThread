@@ -37,6 +37,7 @@ package com.nageoffer.onethread.spring.base.support;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
+import org.springframework.context.ApplicationEvent;
 
 import java.lang.annotation.Annotation;
 import java.util.Map;
@@ -101,6 +102,15 @@ public class ApplicationContextHolder implements ApplicationContextAware {
      */
     public static <A extends Annotation> A findAnnotationOnBean(String beanName, Class<A> annotationType) {
         return CONTEXT.findAnnotationOnBean(beanName, annotationType);
+    }
+
+    /**
+     * 发布 Spring 事件
+     *
+     * @param event Spring 事件
+     */
+    public static void publishEvent(ApplicationEvent event) {
+        CONTEXT.publishEvent(event);
     }
 
     /**

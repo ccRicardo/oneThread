@@ -34,7 +34,9 @@
 
 package com.nageoffer.onethread.config.common.starter.configuration;
 
+import com.nageoffer.onethread.config.common.starter.refresher.DynamicThreadPoolRefreshListener;
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
+import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.configuration.OneThreadBaseConfiguration;
 import com.nageoffer.onethread.spring.base.enable.MarkerConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -66,5 +68,10 @@ public class CommonAutoConfiguration {
                 .get();
         BootstrapConfigProperties.setInstance(bootstrapConfigProperties);
         return bootstrapConfigProperties;
+    }
+
+    @Bean
+    public DynamicThreadPoolRefreshListener dynamicThreadPoolRefreshListener(NotifierDispatcher notifierDispatcher) {
+        return new DynamicThreadPoolRefreshListener(notifierDispatcher);
     }
 }
