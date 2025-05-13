@@ -20,5 +20,11 @@
             <artifactId>onethread-apollo-spring-boot-starter</artifactId>
             <version>${project.version}</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.nageoffer.onethread</groupId>
+            <artifactId>onethread-web-spring-boot-starter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 </project>
