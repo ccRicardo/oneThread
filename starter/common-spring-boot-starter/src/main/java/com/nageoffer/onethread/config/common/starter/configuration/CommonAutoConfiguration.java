@@ -39,11 +39,13 @@ import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.configuration.OneThreadBaseConfiguration;
 import com.nageoffer.onethread.spring.base.enable.MarkerConfiguration;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
@@ -73,5 +75,10 @@ public class CommonAutoConfiguration {
     @Bean
     public DynamicThreadPoolRefreshListener dynamicThreadPoolRefreshListener(NotifierDispatcher notifierDispatcher) {
         return new DynamicThreadPoolRefreshListener(notifierDispatcher);
+    }
+
+    @Bean
+    public OneThreadBannerHandler oneThreadBannerHandler(ObjectProvider<BuildProperties> buildProperties) {
+        return new OneThreadBannerHandler(buildProperties.getIfAvailable());
     }
 }
