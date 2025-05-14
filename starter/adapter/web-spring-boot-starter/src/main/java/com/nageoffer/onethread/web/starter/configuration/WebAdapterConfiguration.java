@@ -36,12 +36,14 @@ package com.nageoffer.onethread.web.starter.configuration;
 
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolRefreshListener;
+import com.nageoffer.onethread.web.starter.core.executor.JettyWebThreadPoolService;
 import com.nageoffer.onethread.web.starter.core.executor.TomcatWebThreadPoolService;
 import com.nageoffer.onethread.web.starter.core.executor.WebThreadPoolService;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.SearchStrategy;
+import org.springframework.boot.web.embedded.jetty.ConfigurableJettyWebServerFactory;
 import org.springframework.boot.web.embedded.tomcat.ConfigurableTomcatWebServerFactory;
 import org.springframework.context.annotation.Bean;
 
@@ -63,7 +65,19 @@ public class WebAdapterConfiguration {
     }
 
     @Bean
-    public WebThreadPoolRefreshListener webThreadPoolRefreshListener(WebThreadPoolService webThreadPoolService,
+    @ConditionalOnClass(
+            name = {
+                    "jakarta.servlet.Servlet", "org.eclipse.jetty.server.Server",
+                    "org.eclipse.jetty.util.Loader", "org.eclipse.jetty.ee10.webapp.WebAppContext"
+            })
+    @ConditionalOnBean(value = ConfigurableJettyWebServerFactory.class, search = SearchStrategy.CURRENT)
+    public JettyWebThreadPoolService jettyWebThreadPoolService() {
+        return new JettyWebThreadPoolService();
+    }
+
+    @Bean
+    public WebThreadPoolRefreshListener webThreadPoolRefreshListener(@SuppressWarnings("all")
+                                                                     WebThreadPoolService webThreadPoolService,
                                                                      NotifierDispatcher notifierDispatcher) {
         return new WebThreadPoolRefreshListener(webThreadPoolService, notifierDispatcher);
     }
