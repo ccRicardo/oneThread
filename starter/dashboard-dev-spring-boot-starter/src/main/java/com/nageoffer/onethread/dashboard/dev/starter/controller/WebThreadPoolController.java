@@ -32,88 +32,46 @@
  * 本软件受到[山东流年网络科技有限公司]及其许可人的版权保护。
  */
 
-package com.nageoffer.onethread.core.monitor;
+package com.nageoffer.onethread.dashboard.dev.starter.controller;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.nageoffer.onethread.dashboard.dev.starter.core.Result;
+import com.nageoffer.onethread.dashboard.dev.starter.core.Results;
+import com.nageoffer.onethread.dashboard.dev.starter.dto.WebThreadPoolDashBoardDevRespDTO;
+import com.nageoffer.onethread.dashboard.dev.starter.service.WebThreadPoolService;
+import com.nageoffer.onethread.web.starter.core.WebThreadPoolBaseMetrics;
+import com.nageoffer.onethread.web.starter.core.WebThreadPoolConfig;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 线程池运行时监控实体
+ * Web 线程池控制器
  * <p>
  * 作者：马丁
  * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
- * 开发时间：2025-05-05
+ * 开发时间：2025-05-17
  */
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class ThreadPoolMonitorDTO {
+@RestController
+@RequiredArgsConstructor
+public class WebThreadPoolController {
 
-    /**
-     * 线程池唯一标识
-     */
-    private String threadPoolId;
+    private final WebThreadPoolService webThreadPoolService;
 
-    /**
-     * 核心线程数
-     */
-    private Integer corePoolSize;
+    @PutMapping("/web/thread-pool")
+    public Result<Void> updateWebThreadPool(@RequestBody WebThreadPoolConfig requestParam) {
+        webThreadPoolService.updateThreadPool(requestParam);
+        return Results.success();
+    }
 
-    /**
-     * 最大线程数
-     */
-    private Integer maximumPoolSize;
+    @GetMapping("/web/thread-pool/basic-metrics")
+    public Result<WebThreadPoolBaseMetrics> getBasicMetrics() {
+        return Results.success(webThreadPoolService.getBasicMetrics());
+    }
 
-    /**
-     * 当前线程数
-     */
-    private Integer currentPoolSize;
-
-    /**
-     * 活跃线程数
-     */
-    private Integer activePoolSize;
-
-    /**
-     * 最大线程数
-     */
-    private Integer largestPoolSize;
-
-    /**
-     * 线程池任务总量
-     */
-    private Long completedTaskCount;
-
-    /**
-     * 阻塞队列类型
-     */
-    private String workQueueName;
-
-    /**
-     * 队列容量
-     */
-    private Integer workQueueCapacity;
-
-    /**
-     * 队列元素数量
-     */
-    private Integer workQueueSize;
-
-    /**
-     * 队列剩余容量
-     */
-    private Integer workQueueRemainingCapacity;
-
-    /**
-     * 拒绝策略
-     */
-    private String rejectedHandlerName;
-
-    /**
-     * 执行拒绝策略次数
-     */
-    private Long rejectCount;
+    @GetMapping("/web/thread-pool")
+    public Result<WebThreadPoolDashBoardDevRespDTO> getRuntimeInfo() {
+        return Results.success(webThreadPoolService.getRuntimeInfo());
+    }
 }
