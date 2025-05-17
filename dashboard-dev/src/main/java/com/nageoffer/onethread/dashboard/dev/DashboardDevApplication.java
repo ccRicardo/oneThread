@@ -37,6 +37,13 @@ package com.nageoffer.onethread.dashboard.dev;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/**
+ * oneThread 控制台应用程序
+ * <p>
+ * 作者：马丁
+ * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
+ * 开发时间：2025-05-17
+ */
 @SpringBootApplication
 public class DashboardDevApplication {
 
