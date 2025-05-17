@@ -69,7 +69,7 @@ import java.util.concurrent.TimeUnit;
 public class ThreadPoolMonitor {
 
     private ScheduledExecutorService scheduler;
-    private Map<String, ThreadPoolMonitorDTO> micrometerMonitorCache;
+    private Map<String, ThreadPoolRuntimeInfo> micrometerMonitorCache;
 
     private static final String METRIC_NAME_PREFIX = "dynamic.thread-pool";
     private static final String DYNAMIC_THREAD_POOL_ID_TAG = METRIC_NAME_PREFIX + ".id";
@@ -97,13 +97,13 @@ public class ThreadPoolMonitor {
         scheduler.scheduleWithFixedDelay(() -> {
             Collection<ThreadPoolExecutorHolder> holders = OneThreadRegistry.getAllHolders();
             for (ThreadPoolExecutorHolder holder : holders) {
-                ThreadPoolMonitorDTO monitorDTO = buildThreadPoolMonitorDTO(holder);
+                ThreadPoolRuntimeInfo runtimeInfo = buildThreadPoolRuntimeInfo(holder);
 
                 // 根据采集类型判断
                 if (Objects.equals(monitorConfig.getCollectType(), "log")) {
-                    logMonitor(monitorDTO);
+                    logMonitor(runtimeInfo);
                 } else if (Objects.equals(monitorConfig.getCollectType(), "micrometer")) {
-                    micrometerMonitor(monitorDTO);
+                    micrometerMonitor(runtimeInfo);
                 }
             }
         }, 0, monitorConfig.getCollectInterval(), TimeUnit.SECONDS);
@@ -118,34 +118,33 @@ public class ThreadPoolMonitor {
         }
     }
 
-    private void logMonitor(ThreadPoolMonitorDTO monitorDTO) {
-        log.info("[ThreadPool Monitor] {} | Content: {}", monitorDTO.getThreadPoolId(), JSON.toJSON(monitorDTO));
+    private void logMonitor(ThreadPoolRuntimeInfo runtimeInfo) {
+        log.info("[ThreadPool Monitor] {} | Content: {}", runtimeInfo.getThreadPoolId(), JSON.toJSON(runtimeInfo));
     }
 
-    private void micrometerMonitor(ThreadPoolMonitorDTO monitorDTO) {
-        String threadPoolId = monitorDTO.getThreadPoolId();
-        ThreadPoolMonitorDTO existingDTO = micrometerMonitorCache.get(threadPoolId);
-        if (existingDTO != null) {
-            BeanUtil.copyProperties(monitorDTO, existingDTO);
+    private void micrometerMonitor(ThreadPoolRuntimeInfo runtimeInfo) {
+        String threadPoolId = runtimeInfo.getThreadPoolId();
+        ThreadPoolRuntimeInfo existingRuntimeInfo = micrometerMonitorCache.get(threadPoolId);
+        if (existingRuntimeInfo != null) {
+            BeanUtil.copyProperties(runtimeInfo, existingRuntimeInfo);
         } else {
-            micrometerMonitorCache.put(threadPoolId, monitorDTO);
-            existingDTO = monitorDTO;
+            micrometerMonitorCache.put(threadPoolId, runtimeInfo);
         }
 
         Iterable<Tag> tags = CollectionUtil.newArrayList(
                 Tag.of(DYNAMIC_THREAD_POOL_ID_TAG, threadPoolId),
                 Tag.of(APPLICATION_NAME_TAG, ApplicationProperties.getApplicationName()));
 
-        Metrics.gauge(metricName("core.size"), tags, existingDTO, ThreadPoolMonitorDTO::getCorePoolSize);
-        Metrics.gauge(metricName("maximum.size"), tags, existingDTO, ThreadPoolMonitorDTO::getMaximumPoolSize);
-        Metrics.gauge(metricName("current.size"), tags, monitorDTO, ThreadPoolMonitorDTO::getActivePoolSize);
-        Metrics.gauge(metricName("largest.size"), tags, monitorDTO, ThreadPoolMonitorDTO::getLargestPoolSize);
-        Metrics.gauge(metricName("active.size"), tags, monitorDTO, ThreadPoolMonitorDTO::getActivePoolSize);
-        Metrics.gauge(metricName("queue.size"), tags, monitorDTO, ThreadPoolMonitorDTO::getWorkQueueSize);
-        Metrics.gauge(metricName("queue.capacity"), tags, monitorDTO, ThreadPoolMonitorDTO::getWorkQueueCapacity);
-        Metrics.gauge(metricName("queue.remaining.capacity"), tags, monitorDTO, ThreadPoolMonitorDTO::getWorkQueueRemainingCapacity);
-        Metrics.gauge(metricName("completed.task.count"), tags, monitorDTO, ThreadPoolMonitorDTO::getCompletedTaskCount);
-        Metrics.gauge(metricName("reject.count"), tags, monitorDTO, ThreadPoolMonitorDTO::getRejectCount);
+        Metrics.gauge(metricName("core.size"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getCorePoolSize);
+        Metrics.gauge(metricName("maximum.size"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getMaximumPoolSize);
+        Metrics.gauge(metricName("current.size"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getActivePoolSize);
+        Metrics.gauge(metricName("largest.size"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getLargestPoolSize);
+        Metrics.gauge(metricName("active.size"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getActivePoolSize);
+        Metrics.gauge(metricName("queue.size"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getWorkQueueSize);
+        Metrics.gauge(metricName("queue.capacity"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getWorkQueueCapacity);
+        Metrics.gauge(metricName("queue.remaining.capacity"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getWorkQueueRemainingCapacity);
+        Metrics.gauge(metricName("completed.task.count"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getCompletedTaskCount);
+        Metrics.gauge(metricName("reject.count"), tags, runtimeInfo, ThreadPoolRuntimeInfo::getRejectCount);
     }
 
     private String metricName(String name) {
@@ -153,7 +152,7 @@ public class ThreadPoolMonitor {
     }
 
     @SneakyThrows
-    private ThreadPoolMonitorDTO buildThreadPoolMonitorDTO(ThreadPoolExecutorHolder holder) {
+    private ThreadPoolRuntimeInfo buildThreadPoolRuntimeInfo(ThreadPoolExecutorHolder holder) {
         ThreadPoolExecutor executor = holder.getExecutor();
         BlockingQueue<?> queue = executor.getQueue();
 
@@ -164,7 +163,7 @@ public class ThreadPoolMonitor {
 
         int workQueueSize = queue.size(); // API 有锁，避免高频率调用
         int remainingCapacity = queue.remainingCapacity(); // API 有锁，避免高频率调用
-        return ThreadPoolMonitorDTO.builder()
+        return ThreadPoolRuntimeInfo.builder()
                 .threadPoolId(holder.getThreadPoolId())
                 .corePoolSize(executor.getCorePoolSize())
                 .maximumPoolSize(executor.getMaximumPoolSize())
