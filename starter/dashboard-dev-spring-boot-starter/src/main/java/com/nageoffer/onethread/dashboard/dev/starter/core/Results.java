@@ -68,6 +68,15 @@ public final class Results {
     }
 
     /**
+     * 创建一个默认错误码（-1）和 Internal error 消息的失败响应
+     *
+     * @return 包含默认错误码和错误信息的 Result 对象
+     */
+    public static Result<Void> failure() {
+        return failure("Internal error");
+    }
+
+    /**
      * 创建一个默认错误码（-1）的失败响应
      *
      * @param message 错误提示信息

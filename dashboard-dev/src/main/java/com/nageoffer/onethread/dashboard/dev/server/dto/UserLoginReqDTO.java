@@ -32,15 +32,27 @@
  * 本软件受到[山东流年网络科技有限公司]及其许可人的版权保护。
  */
 
-package com.nageoffer.onethread.dashboard.dev;
+package com.nageoffer.onethread.dashboard.dev.server.dto;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import lombok.Data;
 
-@SpringBootTest
-class DashboardDevApplicationTests {
+/**
+ * 用户登录请求参数实体
+ * <p>
+ * 作者：马丁
+ * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
+ * 开发时间：2025-05-17
+ */
+@Data
+public class UserLoginReqDTO {
 
-    @Test
-    void contextLoads() {
-    }
+    /**
+     * 用户名
+     */
+    private String username;
+
+    /**
+     * 密码
+     */
+    private String password;
 }
