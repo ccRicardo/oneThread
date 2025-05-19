@@ -36,7 +36,6 @@ package com.nageoffer.onethread.dashboard.dev.server.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.nageoffer.onethread.dashboard.dev.server.service.handler.YamlConfigParser;
 import com.nageoffer.onethread.dashboard.dev.server.config.DashBoardConfigProperties;
 import com.nageoffer.onethread.dashboard.dev.server.config.OneThreadProperties;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolDetailRespDTO;
@@ -44,6 +43,7 @@ import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolListReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.client.NacosProxyClient;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.ThreadPoolManagerService;
+import com.nageoffer.onethread.dashboard.dev.server.service.handler.YamlConfigParser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -75,7 +75,7 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
     public List<ThreadPoolDetailRespDTO> listThreadPool(ThreadPoolListReqDTO requestParam) {
         List<ThreadPoolDetailRespDTO> threadPools = new ArrayList<>();
 
-        List<String> namespaces = oneThreadProperties.getNamespaces();
+        List<String> namespaces = new ArrayList<>(oneThreadProperties.getNamespaces());
         String requestedNamespace = requestParam.getNamespace();
         String requestedProjectName = requestParam.getProjectName();
         if (StrUtil.isNotBlank(requestedNamespace) && namespaces.contains(requestedNamespace)) {
