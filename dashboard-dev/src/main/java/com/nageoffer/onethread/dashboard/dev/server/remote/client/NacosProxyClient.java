@@ -37,6 +37,7 @@ package com.nageoffer.onethread.dashboard.dev.server.remote.client;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import com.alibaba.fastjson2.JSON;
+import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigListRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosServiceListRespDTO;
@@ -89,6 +90,34 @@ public class NacosProxyClient {
 
         NacosConfigListRespDTO nacosRemoteResult = JSON.parseObject(result, NacosConfigListRespDTO.class);
         return nacosRemoteResult.getPageItems();
+    }
+
+    /**
+     * 查询配置明细信息
+     *
+     * @param namespace 命名空间
+     * @param dataId    数据 ID
+     * @param group     分组标识
+     * @return 配置明细
+     */
+    public NacosConfigDetailRespDTO getConfig(String namespace, String dataId, String group) {
+        String url = serverAddr + "/nacos/v1/cs/configs";
+
+        // 构建请求并发送
+        HttpResponse response = HttpRequest.get(url)
+                .form("dataId", dataId)
+                .form("group", group)
+                .form("namespaceId", Objects.equals(namespace, "public") ? "" : namespace)
+                .form("tenant", Objects.equals(namespace, "public") ? "" : namespace)
+                .form("show", "all")
+                .execute();
+
+        String result = response.body();
+        if (!response.isOk()) {
+            throw new RuntimeException("Nacos server returned error.");
+        }
+
+        return JSON.parseObject(result, NacosConfigDetailRespDTO.class);
     }
 
     /**

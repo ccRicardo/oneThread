@@ -35,9 +35,11 @@
 package com.nageoffer.onethread.dashboard.dev.server.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
 import com.nageoffer.onethread.dashboard.dev.server.config.OneThreadProperties;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ProjectInfoRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.client.NacosProxyClient;
+import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosServiceListRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.ProjectService;
@@ -86,12 +88,16 @@ public class ProjectServiceImpl implements ProjectService {
                         executorCount = ((List<?>) executorsObj).size();
                     }
 
+                    NacosConfigDetailRespDTO configDetail = nacosProxyClient.getConfig(namespace, config.getDataId(), config.getGroup());
+
                     projects.add(
                             ProjectInfoRespDTO.builder()
+                                    .namespace(namespace)
                                     .projectName(config.getAppName())
                                     .instanceCount(serviceDetails.getCount())
                                     .threadPoolCount(executorCount)
                                     .hasWebThreadPool(onethread.containsKey("web"))
+                                    .updateTime(DateUtil.formatDateTime(DateUtil.date(configDetail.getModifyTime())))
                                     .build()
                     );
                 });

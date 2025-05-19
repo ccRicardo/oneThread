@@ -47,6 +47,16 @@ import lombok.Data;
 public class NacosConfigRespDTO {
 
     /**
+     * 配置的 Data ID
+     */
+    private String dataId;
+
+    /**
+     * 配置所属分组，例如：DEFAULT_GROUP
+     */
+    private String group;
+
+    /**
      * 应用名
      */
     private String appName;
