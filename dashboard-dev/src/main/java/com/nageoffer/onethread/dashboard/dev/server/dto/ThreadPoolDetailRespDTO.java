@@ -65,6 +65,16 @@ public class ThreadPoolDetailRespDTO {
     private String projectName;
 
     /**
+     * 数据 ID
+     */
+    private String dataId;
+
+    /**
+     * 分组标识
+     */
+    private String group;
+
+    /**
      * 线程池唯一标识
      */
     private String threadPoolId;

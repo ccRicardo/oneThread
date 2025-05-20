@@ -34,17 +34,26 @@
 
 package com.nageoffer.onethread.dashboard.dev.server.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.nageoffer.onethread.dashboard.dev.server.config.DashBoardConfigProperties;
 import com.nageoffer.onethread.dashboard.dev.server.config.OneThreadProperties;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolListReqDTO;
+import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolUpdateReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.client.NacosProxyClient;
+import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.ThreadPoolManagerService;
 import com.nageoffer.onethread.dashboard.dev.server.service.handler.YamlConfigParser;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySource;
@@ -52,6 +61,8 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -110,6 +121,8 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
                             refresherProperties.getExecutors().forEach(each -> {
                                 each.setNamespace(namespace);
                                 each.setProjectName(config.getAppName());
+                                each.setDataId(config.getDataId());
+                                each.setGroup(config.getGroup());
                             });
 
                             threadPools.addAll(refresherProperties.getExecutors());
@@ -118,5 +131,48 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
         });
 
         return threadPools;
+    }
+
+    @SneakyThrows
+    @Override
+    public void updateGlobalThreadPool(ThreadPoolUpdateReqDTO requestParam) {
+        NacosConfigDetailRespDTO configDetail = nacosProxyClient.getConfig(requestParam.getNamespace(), requestParam.getDataId(), requestParam.getGroup());
+        String originalContent = configDetail.getContent();
+
+        Map<Object, Object> configInfoMap = yamlConfigParser.doParse(originalContent);
+        ConfigurationPropertySource source = new MapConfigurationPropertySource(configInfoMap);
+
+        Binder binder = new Binder(source);
+        DashBoardConfigProperties onethread = binder.bind("onethread", Bindable.of(DashBoardConfigProperties.class))
+                .orElseThrow(() -> new RuntimeException("binding failed"));
+
+        onethread.getExecutors().stream()
+                .filter(e -> e.getThreadPoolId().equals(requestParam.getThreadPoolId()))
+                .findFirst()
+                .ifPresent(e -> {
+                    e.setCorePoolSize(requestParam.getCorePoolSize());
+                    e.setMaximumPoolSize(requestParam.getMaximumPoolSize());
+                    e.setKeepAliveTime(requestParam.getKeepAliveTime());
+                    e.setQueueCapacity(requestParam.getQueueCapacity());
+                    e.setWorkQueue(requestParam.getWorkQueue());
+                    e.setRejectedHandler(requestParam.getRejectedHandler());
+                    e.setAllowCoreThreadTimeOut(requestParam.getAllowCoreThreadTimeOut());
+                    e.setNotify(BeanUtil.toBean(requestParam.getNotify(), ThreadPoolDetailRespDTO.NotifyConfig.class));
+                    e.setAlarm(BeanUtil.toBean(requestParam.getAlarm(), ThreadPoolDetailRespDTO.AlarmConfig.class));
+                });
+
+        Map<String, Object> updatedMap = new LinkedHashMap<>();
+        updatedMap.put("onethread", onethread);
+
+        YAMLFactory factory = new YAMLFactory();
+        factory.disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER); // 去除 Yaml 字符串开头 ---
+        factory.enable(YAMLGenerator.Feature.MINIMIZE_QUOTES);
+
+        ObjectMapper objectMapper = new ObjectMapper(factory);
+        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL); // 去除 null 字段
+        objectMapper.setPropertyNamingStrategy(PropertyNamingStrategies.KEBAB_CASE); // 驼峰命名转 -，比如 corePooSize 转 core-pool-size
+
+        String yamlStr = objectMapper.writeValueAsString(Collections.singletonMap("onethread", onethread));
+        nacosProxyClient.publishConfig(requestParam.getNamespace(), requestParam.getDataId(), requestParam.getGroup(), configDetail.getAppName(), configDetail.getId(), configDetail.getMd5(), yamlStr, "yaml");
     }
 }

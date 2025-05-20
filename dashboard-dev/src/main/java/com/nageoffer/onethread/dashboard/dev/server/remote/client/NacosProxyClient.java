@@ -45,7 +45,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -118,6 +120,38 @@ public class NacosProxyClient {
         }
 
         return JSON.parseObject(result, NacosConfigDetailRespDTO.class);
+    }
+
+    /**
+     * 发布配置
+     *
+     * @param namespace   命名空间
+     * @param dataId      数据 ID
+     * @param group       分组标识
+     * @param content     配置文件内容
+     * @param contentType 配置文件内容文件格式
+     */
+    public void publishConfig(String namespace, String dataId, String group, String appName, String id, String md5, String content, String contentType) {
+        String url = serverAddr + "/nacos/v1/cs/configs";
+
+        Map<String, Object> form = new HashMap<>();
+        form.put("tenant", Objects.equals(namespace, "public") ? "" : namespace);
+        form.put("dataId", dataId);
+        form.put("group", group);
+        form.put("appName", appName);
+        form.put("id", id);
+        form.put("md5", md5);
+        form.put("content", content);
+        form.put("type", contentType);
+
+        // 发起 POST 请求
+        HttpResponse response = HttpRequest.post(url)
+                .form(form)
+                .execute();
+
+        if (!response.isOk()) {
+            throw new RuntimeException("Nacos server returned error.");
+        }
     }
 
     /**
