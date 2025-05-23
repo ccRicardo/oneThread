@@ -62,7 +62,7 @@ public class ThreadPoolInstanceController {
     /**
      * 获取动态线程池列表
      */
-    @GetMapping("/api/onethread-dashboard/dynamic-thread/{namespace}/{serviceName}/{threadPoolId}/basic-metrics")
+    @GetMapping("/api/onethread-dashboard/thread-pools/{namespace}/{serviceName}/{threadPoolId}/basic-metrics")
     public Result<List<ThreadPoolBaseMetricsRespDTO>> listBasicMetrics(
             @PathVariable String namespace,
             @PathVariable String serviceName,
@@ -73,7 +73,7 @@ public class ThreadPoolInstanceController {
     /**
      * 获取动态线程池的完整运行时状态
      */
-    @GetMapping("/api/onethread-dashboard/dynamic-thread/{threadPoolId}/{networkAddress}")
+    @GetMapping("/api/onethread-dashboard/thread-pool/{threadPoolId}/{networkAddress}")
     public Result<ThreadPoolStateRespDTO> getRuntimeState(
             @PathVariable String threadPoolId,
             @PathVariable String networkAddress) {
