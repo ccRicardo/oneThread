@@ -72,7 +72,7 @@ public class DingTalkMessageService implements NotifierService {
         Map<String, ThreadPoolConfigChangeDTO.ChangePair<?>> changes = configChangeDTO.getChanges();
         String text = String.format(
                 DING_CONFIG_CHANGE_MESSAGE_TEXT,
-                configChangeDTO.getActive().toUpperCase(),
+                configChangeDTO.getActiveProfile().toUpperCase(),
                 configChangeDTO.getThreadPoolId(),
                 configChangeDTO.getIdentify() + ":" + configChangeDTO.getApplicationName(),
                 changes.get("corePoolSize").getBefore() + " ➲ " + changes.get("corePoolSize").getAfter(),
@@ -96,7 +96,7 @@ public class DingTalkMessageService implements NotifierService {
         String webContainerName = configChangeDTO.getWebContainerName();
         String text = String.format(
                 DING_CONFIG_WEB_CHANGE_MESSAGE_TEXT,
-                configChangeDTO.getActive().toUpperCase(),
+                configChangeDTO.getActiveProfile().toUpperCase(),
                 webContainerName,
                 configChangeDTO.getIdentify() + ":" + configChangeDTO.getApplicationName(),
                 changes.get("corePoolSize").getBefore() + " ➲ " + changes.get("corePoolSize").getAfter(),

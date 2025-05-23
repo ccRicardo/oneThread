@@ -62,7 +62,7 @@ public class WebThreadPoolConfigChangeDTO {
     /**
      * 环境标识
      */
-    private String active;
+    private String activeProfile;
 
     /**
      * 应用名称

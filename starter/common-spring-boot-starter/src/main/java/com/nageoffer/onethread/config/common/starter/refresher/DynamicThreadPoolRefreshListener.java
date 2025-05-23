@@ -212,7 +212,7 @@ public class DynamicThreadPoolRefreshListener implements ApplicationListener<Thr
     private void sendThreadPoolConfigChangeMessage(ThreadPoolExecutorProperties originalProperties,
                                                    ThreadPoolExecutorProperties remoteProperties) {
         Environment environment = ApplicationContextHolder.getBean(Environment.class);
-        String active = environment.getProperty("spring.profiles.active", "dev");
+        String activeProfile = environment.getProperty("spring.profiles.active", "dev");
         String applicationName = environment.getProperty("spring.application.name");
 
         Map<String, ThreadPoolConfigChangeDTO.ChangePair<?>> changes = new HashMap<>();
@@ -223,7 +223,7 @@ public class DynamicThreadPoolRefreshListener implements ApplicationListener<Thr
         changes.put("keepAliveTime", new ThreadPoolConfigChangeDTO.ChangePair<>(originalProperties.getKeepAliveTime(), remoteProperties.getKeepAliveTime()));
 
         ThreadPoolConfigChangeDTO configChangeDTO = ThreadPoolConfigChangeDTO.builder()
-                .active(active)
+                .activeProfile(activeProfile)
                 .identify(InetAddress.getLocalHost().getHostAddress())
                 .applicationName(applicationName)
                 .threadPoolId(originalProperties.getThreadPoolId())

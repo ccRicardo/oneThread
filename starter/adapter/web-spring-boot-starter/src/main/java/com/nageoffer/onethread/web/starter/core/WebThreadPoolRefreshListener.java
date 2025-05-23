@@ -88,7 +88,7 @@ public class WebThreadPoolRefreshListener implements ApplicationListener<ThreadP
     private void sendWebThreadPoolConfigChangeMessage(WebThreadPoolBaseMetrics originalProperties,
                                                       BootstrapConfigProperties.WebThreadPoolExecutorConfig remoteProperties) {
         Environment environment = ApplicationContextHolder.getBean(Environment.class);
-        String active = environment.getProperty("spring.profiles.active", "dev");
+        String activeProfile = environment.getProperty("spring.profiles.active", "dev");
         String applicationName = environment.getProperty("spring.application.name");
 
         Map<String, WebThreadPoolConfigChangeDTO.ChangePair<?>> changes = new HashMap<>();
@@ -97,7 +97,7 @@ public class WebThreadPoolRefreshListener implements ApplicationListener<ThreadP
         changes.put("keepAliveTime", new WebThreadPoolConfigChangeDTO.ChangePair<>(originalProperties.getKeepAliveTime(), remoteProperties.getKeepAliveTime()));
 
         WebThreadPoolConfigChangeDTO configChangeDTO = WebThreadPoolConfigChangeDTO.builder()
-                .active(active)
+                .activeProfile(activeProfile)
                 .identify(InetAddress.getLocalHost().getHostAddress())
                 .applicationName(applicationName)
                 .webContainerName(webThreadPoolService.getWebContainerType().getName())
