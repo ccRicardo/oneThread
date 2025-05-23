@@ -40,7 +40,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * 获取 Web 线程池的轻量级运行指标（无锁，适合高频调用）
+ * 获取线程池的轻量级运行指标（无锁，适合高频调用）
  * <p>
  * 作者：马丁
  * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
