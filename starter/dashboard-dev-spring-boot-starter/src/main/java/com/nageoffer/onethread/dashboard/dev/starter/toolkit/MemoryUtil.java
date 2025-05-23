@@ -34,6 +34,7 @@
 
 package com.nageoffer.onethread.dashboard.dev.starter.toolkit;
 
+import cn.hutool.core.util.StrUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -69,5 +70,27 @@ public class MemoryUtil {
      */
     public static long heapMemoryMax() {
         return HEAP_MEMORY_USAGE.getMax();
+    }
+
+    /**
+     * 获取空闲内存
+     */
+    public static String getFreeMemory() {
+        long used = MemoryUtil.heapMemoryUsed();
+        long max = MemoryUtil.heapMemoryMax();
+        return ByteConvertUtil.getPrintSize(Math.subtractExact(max, used));
+    }
+
+    /**
+     * 获取内存占比
+     */
+    public static String getMemoryProportion() {
+        long used = MemoryUtil.heapMemoryUsed();
+        long max = MemoryUtil.heapMemoryMax();
+        return StrUtil.format(
+                "Allocation: {} / Maximum available: {}",
+                ByteConvertUtil.getPrintSize(used),
+                ByteConvertUtil.getPrintSize(max)
+        );
     }
 }

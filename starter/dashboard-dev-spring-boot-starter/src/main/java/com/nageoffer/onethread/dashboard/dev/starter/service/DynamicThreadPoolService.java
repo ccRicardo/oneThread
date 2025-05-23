@@ -37,14 +37,11 @@ package com.nageoffer.onethread.dashboard.dev.starter.service;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.net.Ipv4Util;
 import cn.hutool.core.util.ReflectUtil;
-import cn.hutool.core.util.StrUtil;
 import com.nageoffer.onethread.core.executor.OneThreadExecutor;
 import com.nageoffer.onethread.core.executor.OneThreadRegistry;
 import com.nageoffer.onethread.core.executor.ThreadPoolExecutorHolder;
 import com.nageoffer.onethread.dashboard.dev.starter.dto.ThreadPoolDashBoardDevBaseMetricsRespDTO;
 import com.nageoffer.onethread.dashboard.dev.starter.dto.ThreadPoolDashBoardDevRespDTO;
-import com.nageoffer.onethread.dashboard.dev.starter.toolkit.ByteConvertUtil;
-import com.nageoffer.onethread.dashboard.dev.starter.toolkit.MemoryUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 
@@ -54,6 +51,9 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static com.nageoffer.onethread.dashboard.dev.starter.toolkit.MemoryUtil.getFreeMemory;
+import static com.nageoffer.onethread.dashboard.dev.starter.toolkit.MemoryUtil.getMemoryProportion;
 
 /**
  * 动态线程池接口
@@ -159,21 +159,6 @@ public class DynamicThreadPoolService {
                 .build();
     }
 
-    private String getFreeMemory() {
-        long used = MemoryUtil.heapMemoryUsed();
-        long max = MemoryUtil.heapMemoryMax();
-        return ByteConvertUtil.getPrintSize(Math.subtractExact(max, used));
-    }
-
-    private String getMemoryProportion() {
-        long used = MemoryUtil.heapMemoryUsed();
-        long max = MemoryUtil.heapMemoryMax();
-        return StrUtil.format(
-                "Allocation: {} / Maximum available: {}",
-                ByteConvertUtil.getPrintSize(used),
-                ByteConvertUtil.getPrintSize(max)
-        );
-    }
 
     private String getThreadPoolState(ThreadPoolExecutor executor) {
         try {
