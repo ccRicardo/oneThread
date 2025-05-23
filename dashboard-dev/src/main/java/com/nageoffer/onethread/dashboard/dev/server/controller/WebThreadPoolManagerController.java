@@ -38,9 +38,12 @@ import com.nageoffer.onethread.dashboard.dev.server.common.Result;
 import com.nageoffer.onethread.dashboard.dev.server.common.Results;
 import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolListReqDTO;
+import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolUpdateReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.WebThreadPoolManagerService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -64,5 +67,14 @@ public class WebThreadPoolManagerController {
     @GetMapping("/api/onethread-dashboard/web/thread-pools")
     public Result<List<WebThreadPoolDetailRespDTO>> listThreadPool(WebThreadPoolListReqDTO requestParam) {
         return Results.success(webThreadPoolManagerService.listThreadPool(requestParam));
+    }
+
+    /**
+     * 更新线程池
+     */
+    @PutMapping("/api/onethread-dashboard/web/thread-pool")
+    public Result<Void> updateGlobalThreadPool(@RequestBody WebThreadPoolUpdateReqDTO requestParam) {
+        webThreadPoolManagerService.updateGlobalThreadPool(requestParam);
+        return Results.success();
     }
 }
