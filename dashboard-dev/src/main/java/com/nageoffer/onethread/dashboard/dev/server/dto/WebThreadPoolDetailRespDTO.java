@@ -75,6 +75,11 @@ public class WebThreadPoolDetailRespDTO {
     private String group;
 
     /**
+     * Web 容器名称
+     */
+    private String webContainerName;
+
+    /**
      * 核心线程数
      */
     private Integer corePoolSize;

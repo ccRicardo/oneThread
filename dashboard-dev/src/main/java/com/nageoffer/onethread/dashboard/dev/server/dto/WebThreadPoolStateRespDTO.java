@@ -93,6 +93,11 @@ public class WebThreadPoolStateRespDTO {
     private String memoryUsagePercentage;
 
     /**
+     * Web 容器名称
+     */
+    private String webContainerName;
+
+    /**
      * 核心线程数
      */
     private Integer corePoolSize;

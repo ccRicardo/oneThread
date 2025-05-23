@@ -37,20 +37,26 @@ package com.nageoffer.onethread.dashboard.dev.server.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.TypeReference;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
+import com.nageoffer.onethread.dashboard.dev.server.common.Result;
 import com.nageoffer.onethread.dashboard.dev.server.config.DashBoardConfigProperties;
 import com.nageoffer.onethread.dashboard.dev.server.config.OneThreadProperties;
 import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolListReqDTO;
+import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolStateRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.WebThreadPoolUpdateReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.client.NacosProxyClient;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosServiceListRespDTO;
+import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosServiceRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.WebThreadPoolManagerService;
 import com.nageoffer.onethread.dashboard.dev.server.service.handler.YamlConfigParser;
 import lombok.RequiredArgsConstructor;
@@ -125,7 +131,15 @@ public class WebThreadPoolManagerServiceImpl implements WebThreadPoolManagerServ
                                 return;
                             }
 
+                            NacosServiceRespDTO nacosService = service.getServiceList().get(0);
+                            String networkAddress = nacosService.getIp() + ":" + nacosService.getPort();
+                            String resultStr = HttpUtil.get("http://" + networkAddress + "/web/thread-pool");
+                            Result<WebThreadPoolStateRespDTO> result = JSON.parseObject(resultStr, new TypeReference<>() {
+                            });
+                            String webContainerName = result.getData().getWebContainerName();
+
                             WebThreadPoolDetailRespDTO webThreadPool = WebThreadPoolDetailRespDTO.builder()
+                                    .webContainerName(webContainerName)
                                     .namespace(namespace)
                                     .serviceName(config.getAppName())
                                     .dataId(config.getDataId())
