@@ -93,7 +93,7 @@ public class ProjectServiceImpl implements ProjectService {
                     projects.add(
                             ProjectInfoRespDTO.builder()
                                     .namespace(namespace)
-                                    .projectName(config.getAppName())
+                                    .serviceName(config.getAppName())
                                     .instanceCount(serviceDetails.getCount())
                                     .threadPoolCount(executorCount)
                                     .hasWebThreadPool(onethread.containsKey("web"))

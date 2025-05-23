@@ -62,7 +62,7 @@ public class ThreadPoolDetailRespDTO {
     /**
      * 服务名
      */
-    private String projectName;
+    private String serviceName;
 
     /**
      * 数据 ID

@@ -60,7 +60,7 @@ public class ProjectInfoRespDTO {
     /**
      * 项目名 / 服务名
      */
-    private String projectName;
+    private String serviceName;
 
     /**
      * 实例数量

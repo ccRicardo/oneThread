@@ -54,5 +54,5 @@ public class ThreadPoolListReqDTO {
     /**
      * 服务名
      */
-    private String projectName;
+    private String serviceName;
 }

@@ -88,7 +88,7 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
 
         List<String> namespaces = new ArrayList<>(oneThreadProperties.getNamespaces());
         String requestedNamespace = requestParam.getNamespace();
-        String requestedProjectName = requestParam.getProjectName();
+        String requestedServiceName = requestParam.getServiceName();
         if (StrUtil.isNotBlank(requestedNamespace) && namespaces.contains(requestedNamespace)) {
             // 只保留匹配的 namespace
             namespaces.clear();
@@ -101,10 +101,10 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
                 nacosConfigResponse
                         .stream()
                         .filter(each -> {
-                            if (StrUtil.isBlank(requestedProjectName)) {
+                            if (StrUtil.isBlank(requestedServiceName)) {
                                 return true;
                             }
-                            return Objects.equals(each.getAppName(), requestedProjectName);
+                            return Objects.equals(each.getAppName(), requestedServiceName);
                         })
                         .forEach(config -> {
                             // 此处应根据配置文件的类型进行判断，比如 YAML 或者 Properties，为了简化非核心流程，默认处理 YAML
@@ -120,7 +120,7 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
 
                             refresherProperties.getExecutors().forEach(each -> {
                                 each.setNamespace(namespace);
-                                each.setProjectName(config.getAppName());
+                                each.setServiceName(config.getAppName());
                                 each.setDataId(config.getDataId());
                                 each.setGroup(config.getGroup());
                             });
