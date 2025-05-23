@@ -45,6 +45,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.NonNull;
 import lombok.SneakyThrows;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -57,6 +58,7 @@ import java.io.PrintWriter;
  * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
  * 开发时间：2025-05-17
  */
+@Component
 @WebFilter(value = "/*", filterName = "userLoginFilter")
 public class UserLoginFilter extends OncePerRequestFilter {
 

@@ -51,10 +51,12 @@ onethread:
     - common
 
 sa-token:
-  token-name: Authorization              # 请求头中的 token 名称
-  timeout: 1800                          # 登录有效期：30分钟（单位：秒）
+  token-name: token                      # 请求头中的 token 名称
+  is-concurrent: true                    # 允许同一账号多地同时登录
+  is-share: true                         # 多人登录公用一个 token
   is-read-body: true                     # 支持从 body 读取 token
   is-read-header: true                   # 支持从 header 读取 token
   is-read-cookie: false                  # 禁用从 cookie 读取 token（可选）
-  jwt-secret-key: admin123456            # JWT密钥
-  token-style: jwt                       # 使用 JWT 模式
+  is-log: false                          # 关闭操作日志输出
+  is-color-log: false                    # 关闭打印彩色日志
+  is-print: false                        # 关闭控制台打印版本字符画日志
