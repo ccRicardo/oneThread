@@ -53,6 +53,21 @@ import lombok.NoArgsConstructor;
 public class WebThreadPoolBaseMetrics {
 
     /**
+     * Web 容器名称
+     */
+    private String webContainerName;
+
+    /**
+     * 实例标识
+     */
+    private String networkAddress;
+
+    /**
+     * 环境标识
+     */
+    private String activeProfile;
+
+    /**
      * 核心线程数
      */
     private Integer corePoolSize;

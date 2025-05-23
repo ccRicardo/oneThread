@@ -73,6 +73,13 @@ public interface WebThreadPoolService {
     WebThreadPoolState getRuntimeState();
 
     /**
+     * 获取线程池运行状态
+     *
+     * @return 当前线程池运行状态
+     */
+    String getRunningStatus();
+
+    /**
      * 获取当前应用所使用的 Web 容器类型，如 Tomcat、Jetty 等
      *
      * @return Web 容器类型的枚举值

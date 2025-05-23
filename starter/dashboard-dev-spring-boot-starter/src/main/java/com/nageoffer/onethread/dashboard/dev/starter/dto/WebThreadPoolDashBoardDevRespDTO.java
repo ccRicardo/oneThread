@@ -38,6 +38,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 /**
  * 获取线程池的完整运行时状态（可能涉及锁操作，不建议高频调用）
@@ -50,7 +51,53 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Accessors(chain = true)
 public class WebThreadPoolDashBoardDevRespDTO {
+
+    /**
+     * 当前环境
+     */
+    private String activeProfile;
+
+    /**
+     * 运行状态
+     */
+    private String status;
+
+    /**
+     * IP
+     */
+    private String ip;
+
+    /**
+     * 端口
+     */
+    private String port;
+
+    /**
+     * 当前负载
+     */
+    private String currentLoad;
+
+    /**
+     * 峰值负载
+     */
+    private String peakLoad;
+
+    /**
+     * 剩余内存（MB）
+     */
+    private String freeMemory;
+
+    /**
+     * 内存占比
+     */
+    private String memoryUsagePercentage;
+
+    /**
+     * Web 容器名称
+     */
+    private String webContainerName;
 
     /**
      * 核心线程数
@@ -111,6 +158,12 @@ public class WebThreadPoolDashBoardDevRespDTO {
      * 拒绝策略
      */
     private String rejectedHandlerName;
+
+    /**
+     * 执行拒绝策略次数
+     * 为保障 Web 线程池详情页面和动态线程池页面一致，默认-1
+     */
+    private Long rejectCount = -1L;
 
     /**
      * 当前时间

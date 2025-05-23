@@ -65,6 +65,11 @@ public abstract class AbstractWebThreadPoolService implements WebThreadPoolServi
      */
     protected abstract Executor getExecutor(WebServer webServer);
 
+    @Override
+    public String getRunningStatus() {
+        return "Running"; // 非核心数据，大家有兴趣可以自行扩展
+    }
+
     public WebServer getWebServer() {
         ApplicationContext applicationContext = ApplicationContextHolder.getInstance();
         return ((WebServerApplicationContext) applicationContext).getWebServer();

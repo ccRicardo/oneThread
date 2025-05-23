@@ -36,11 +36,16 @@ package com.nageoffer.onethread.dashboard.dev.starter.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.net.Ipv4Util;
 import com.nageoffer.onethread.dashboard.dev.starter.dto.WebThreadPoolDashBoardDevRespDTO;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolBaseMetrics;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolConfig;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolState;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+
+import static com.nageoffer.onethread.dashboard.dev.starter.toolkit.MemoryUtil.getFreeMemory;
+import static com.nageoffer.onethread.dashboard.dev.starter.toolkit.MemoryUtil.getMemoryProportion;
 
 /**
  * Web 线程池接口
@@ -53,6 +58,12 @@ import lombok.RequiredArgsConstructor;
 public class WebThreadPoolService {
 
     private final com.nageoffer.onethread.web.starter.core.executor.WebThreadPoolService webThreadPoolService;
+
+    @Value("${server.port:8080}")
+    private String port;
+
+    @Value("${spring.profiles.active:UNKNOWN}")
+    private String activeProfile;
 
     /**
      * 动态更新线程池的配置，如核心线程数、最大线程数和空闲线程存活时间。
@@ -69,7 +80,11 @@ public class WebThreadPoolService {
      * @return WebThreadPoolState 的简化视图，仅包含关键运行时指标
      */
     public WebThreadPoolBaseMetrics getBasicMetrics() {
-        return webThreadPoolService.getBasicMetrics();
+        WebThreadPoolBaseMetrics basicMetrics = webThreadPoolService.getBasicMetrics();
+        basicMetrics.setActiveProfile(activeProfile.toUpperCase());
+        basicMetrics.setNetworkAddress(Ipv4Util.LOCAL_IP + ":" + port);
+        basicMetrics.setWebContainerName(webThreadPoolService.getWebContainerType().getName());
+        return basicMetrics;
     }
 
     /**
@@ -80,7 +95,16 @@ public class WebThreadPoolService {
     public WebThreadPoolDashBoardDevRespDTO getRuntimeInfo() {
         WebThreadPoolState runtimeState = webThreadPoolService.getRuntimeState();
         WebThreadPoolDashBoardDevRespDTO responseDTO = BeanUtil.toBean(runtimeState, WebThreadPoolDashBoardDevRespDTO.class);
-        responseDTO.setCurrentTime(DateUtil.now());
+        responseDTO.setCurrentTime(DateUtil.now())
+                .setActiveProfile(activeProfile.toUpperCase())
+                .setIp(Ipv4Util.LOCAL_IP)
+                .setWebContainerName(webThreadPoolService.getWebContainerType().getName())
+                .setPort(port)
+                .setCurrentLoad((int) Math.round((runtimeState.getActivePoolSize() * 100.0) / runtimeState.getMaximumPoolSize()) + "%")
+                .setPeakLoad((int) Math.round((runtimeState.getLargestPoolSize() * 100.0) / runtimeState.getMaximumPoolSize()) + "%")
+                .setFreeMemory(getFreeMemory())
+                .setMemoryUsagePercentage(getMemoryProportion())
+                .setStatus(webThreadPoolService.getRunningStatus());
         return responseDTO;
     }
 }
