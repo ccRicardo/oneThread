@@ -162,7 +162,7 @@ public class NacosProxyClient {
      * @return 服务明细响应
      */
     public NacosServiceListRespDTO getService(String namespace, String serviceName) {
-        String url = serverAddr + "/nacos/v1/ns/catalog/services";
+        String url = serverAddr + "/nacos/v1/ns/catalog/instances";
 
         HttpResponse response = HttpRequest.get(url)
                 .form("pageNo", "1")
@@ -170,12 +170,15 @@ public class NacosProxyClient {
                 .form("clusterName", "DEFAULT")
                 .form("groupName", "DEFAULT_GROUP")
                 .form("serviceName", serviceName)
-                .form("namespace", Objects.equals(namespace, "public") ? "" : namespace)
+                .form("namespaceId", Objects.equals(namespace, "public") ? "" : namespace)
                 .execute();
 
         String result = response.body();
         if (!response.isOk()) {
-            throw new RuntimeException("Nacos server returned error.");
+            log.warn(result);
+            return NacosServiceListRespDTO.builder()
+                    .count(0)
+                    .build();
         }
 
         return JSON.parseObject(result, NacosServiceListRespDTO.class);
