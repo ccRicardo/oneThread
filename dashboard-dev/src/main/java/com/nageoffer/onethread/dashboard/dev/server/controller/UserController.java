@@ -36,9 +36,12 @@ package com.nageoffer.onethread.dashboard.dev.server.controller;
 
 import com.nageoffer.onethread.dashboard.dev.server.common.Result;
 import com.nageoffer.onethread.dashboard.dev.server.common.Results;
+import com.nageoffer.onethread.dashboard.dev.server.dto.UserDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.UserLoginReqDTO;
+import com.nageoffer.onethread.dashboard.dev.server.dto.UserLoginRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -60,7 +63,15 @@ public class UserController {
      * 用户登录
      */
     @PostMapping("/api/onethread-dashboard/auth/login")
-    public Result<String> login(@RequestBody UserLoginReqDTO requestParam) {
+    public Result<UserLoginRespDTO> login(@RequestBody UserLoginReqDTO requestParam) {
         return Results.success(userService.login(requestParam));
+    }
+
+    /**
+     * 查询用户信息
+     */
+    @GetMapping("/api/onethread-dashboard/user")
+    public Result<UserDetailRespDTO> getUser() {
+        return Results.success(userService.getUser());
     }
 }

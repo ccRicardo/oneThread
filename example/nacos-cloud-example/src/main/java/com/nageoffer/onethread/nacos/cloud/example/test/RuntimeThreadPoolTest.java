@@ -36,6 +36,7 @@ package com.nageoffer.onethread.nacos.cloud.example.test;
 
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -56,7 +57,7 @@ public class RuntimeThreadPoolTest {
     private final ThreadPoolExecutor onethreadProducer;
     private final ThreadPoolExecutor onethreadConsumer;
 
-    private static final int MAX_TASK = 21;
+    private static final int MAX_TASK = Integer.MAX_VALUE;
 
     // 使用更安全的线程池构造
     private final ExecutorService simulationExecutor = new ThreadPoolExecutor(
@@ -76,18 +77,20 @@ public class RuntimeThreadPoolTest {
     public void test() {
         simulationExecutor.submit(() -> simulateHighActiveThreadUsage());
 
-        // simulationExecutor.submit(() -> simulateQueueUsageHigh());
+        simulationExecutor.submit(() -> simulateQueueUsageHigh());
     }
 
     /**
      * 模拟活跃线程数占比高的情况
      */
+    @SneakyThrows
     private void simulateHighActiveThreadUsage() {
         for (int i = 0; i < MAX_TASK; i++) {
+            TimeUnit.MILLISECONDS.sleep(10);
             try {
                 onethreadProducer.execute(() -> {
                     try {
-                        TimeUnit.SECONDS.sleep(60); // 模拟长时间执行
+                        TimeUnit.MILLISECONDS.sleep(60); // 模拟长时间执行
                     } catch (InterruptedException e) {
                         System.out.println("Thread " + Thread.currentThread().getName() + " interrupted");
                         Thread.currentThread().interrupt();
@@ -103,12 +106,14 @@ public class RuntimeThreadPoolTest {
     /**
      * 模拟阻塞队列占比高的情况
      */
+    @SneakyThrows
     private void simulateQueueUsageHigh() {
         for (int i = 0; i < MAX_TASK; i++) {
+            TimeUnit.MILLISECONDS.sleep(10);
             try {
                 onethreadConsumer.execute(() -> {
                     try {
-                        TimeUnit.SECONDS.sleep(60); // 模拟长时间执行
+                        TimeUnit.MILLISECONDS.sleep(60); // 模拟长时间执行
                     } catch (InterruptedException e) {
                         System.out.println("Thread " + Thread.currentThread().getName() + " interrupted");
                         Thread.currentThread().interrupt();

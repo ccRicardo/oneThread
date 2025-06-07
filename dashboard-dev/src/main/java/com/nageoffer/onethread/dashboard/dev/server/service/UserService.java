@@ -34,7 +34,9 @@
 
 package com.nageoffer.onethread.dashboard.dev.server.service;
 
+import com.nageoffer.onethread.dashboard.dev.server.dto.UserDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.UserLoginReqDTO;
+import com.nageoffer.onethread.dashboard.dev.server.dto.UserLoginRespDTO;
 
 /**
  * 用户业务接口层
@@ -49,7 +51,14 @@ public interface UserService {
      * 用户登录
      *
      * @param requestParam 用户名、密码
-     * @return JWT Token
+     * @return 用户登录返回信息
      */
-    String login(UserLoginReqDTO requestParam);
+    UserLoginRespDTO login(UserLoginReqDTO requestParam);
+
+    /**
+     * 获取用户明细信息
+     *
+     * @return 用户明细信息
+     */
+    UserDetailRespDTO getUser();
 }

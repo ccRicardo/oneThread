@@ -82,7 +82,7 @@ public class UserLoginFilter extends OncePerRequestFilter {
                 filterChain.doFilter(request, response);
             } else {
                 // 用户未登录，返回未授权的错误码或进行重定向等操作
-                returnJson(response, JSON.toJSONString(Results.failure("401", "用户未登录")));
+                returnJson(response, JSON.toJSONString(Results.failure(401, "用户未登录")));
             }
         }
     }

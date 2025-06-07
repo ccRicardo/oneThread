@@ -84,7 +84,7 @@ public final class Results {
      */
     public static Result<Void> failure(String message) {
         // 默认 -1 为异常码
-        return new Result<Void>().setCode("-1")
+        return new Result<Void>().setCode(-1)
                 .setMessage(message);
     }
 
@@ -95,7 +95,7 @@ public final class Results {
      * @param message 错误提示信息
      * @return 包含指定错误码和信息的 Result 对象
      */
-    public static Result<Void> failure(String code, String message) {
+    public static Result<Void> failure(Integer code, String message) {
         return new Result<Void>().setCode(code)
                 .setMessage(message);
     }

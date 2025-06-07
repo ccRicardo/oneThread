@@ -55,12 +55,12 @@ public class Result<T> implements Serializable {
     /**
      * 成功状态码，通常使用 "0" 表示成功
      */
-    public static final String SUCCESS_CODE = "0";
+    public static final Integer SUCCESS_CODE = 0;
 
     /**
      * 状态码，"0" 表示成功，其他为失败或异常
      */
-    private String code;
+    private Integer code;
 
     /**
      * 提示信息或异常描述
