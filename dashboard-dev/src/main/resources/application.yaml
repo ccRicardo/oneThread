@@ -45,10 +45,15 @@ onethread:
     exclude:
       interfaces: |-
         /api/onethread-dashboard/auth/login
-  namespaces: # 需要从 Nacos 中读取以下三个命名空间（自定义）配置文件检索动态线程池
+  namespaces: # 需要从 Nacos 中读取以下命名空间（自定义）配置文件检索动态线程池
     - public
     - framework
     - common
+    - test
+    - prod
+  grafana:
+    # 如果本地有安装 Grafana 展示，可以替换为本地路径
+    url: http://grafana.nageoffer.com/d/gxBvKxYNz/7adffa3?orgId=1&from=now-1h&to=now&timezone=browser&var-application_name=nacos-cloud-example&var-dynamic_thread_pool_id=onethread-producer&refresh=10s&theme=light
 
 sa-token:
   token-name: token                      # 请求头中的 token 名称
