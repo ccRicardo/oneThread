@@ -75,6 +75,11 @@ public class ThreadPoolDetailRespDTO {
     private String group;
 
     /**
+     * 实例数量
+     */
+    private Integer instancesCount;
+
+    /**
      * 线程池唯一标识
      */
     private String threadPoolId;

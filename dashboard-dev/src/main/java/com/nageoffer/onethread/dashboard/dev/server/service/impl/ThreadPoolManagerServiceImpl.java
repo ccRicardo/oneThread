@@ -50,6 +50,7 @@ import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolUpdateReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.client.NacosProxyClient;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosConfigRespDTO;
+import com.nageoffer.onethread.dashboard.dev.server.remote.dto.NacosServiceListRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.ThreadPoolManagerService;
 import com.nageoffer.onethread.dashboard.dev.server.service.handler.YamlConfigParser;
 import lombok.RequiredArgsConstructor;
@@ -118,11 +119,14 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
                                     .bind("onethread", Bindable.of(DashBoardConfigProperties.class))
                                     .orElseThrow(() -> new IllegalArgumentException("onethread config binding failed"));
 
+                            NacosServiceListRespDTO service = nacosProxyClient.getService(namespace, config.getAppName());
+
                             refresherProperties.getExecutors().forEach(each -> {
                                 each.setNamespace(namespace);
                                 each.setServiceName(config.getAppName());
                                 each.setDataId(config.getDataId());
                                 each.setGroup(config.getGroup());
+                                each.setInstancesCount(service.getCount());
                             });
 
                             threadPools.addAll(refresherProperties.getExecutors());
