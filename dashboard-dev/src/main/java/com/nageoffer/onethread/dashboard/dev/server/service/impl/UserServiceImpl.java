@@ -76,7 +76,7 @@ public class UserServiceImpl implements UserService {
                                 .realName("程序员马丁")
                                 .username(requestParam.getUsername())
                                 .desc("ding.ma@apache.org")
-                                .avatar("https://unpkg.com/@vbenjs/static-source@0.1.7/source/avatar-v1.webp")
+                                .avatar("https://oss.open8gu.com/IMG_3714.JPG")
                                 .build()
                 )
         );
