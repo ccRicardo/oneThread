@@ -34,6 +34,10 @@
 
 package com.nageoffer.onethread.dashboard.dev.server.common;
 
+import cn.hutool.core.map.MapUtil;
+
+import java.util.Collection;
+
 /**
  * 返回结果构造工具类
  * 提供统一的成功/失败返回构造方法，简化 Result 对象的创建
@@ -64,7 +68,14 @@ public final class Results {
     public static <T> Result<T> success(T data) {
         return new Result<T>()
                 .setCode(Result.SUCCESS_CODE)
-                .setData(data);
+                .setData(
+                        data instanceof Collection<?> ?
+                                (T) MapUtil.builder()
+                                        .put("items", data)
+                                        .put("total", data == null ? 0 : (data instanceof Collection<?> ? ((Collection) data).size() : 0))
+                                        .build()
+                                : data
+                );
     }
 
     /**
