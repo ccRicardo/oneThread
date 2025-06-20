@@ -77,7 +77,7 @@ public class ThreadPoolDetailRespDTO {
     /**
      * 实例数量
      */
-    private Integer instancesCount;
+    private Integer instanceCount;
 
     /**
      * 线程池唯一标识

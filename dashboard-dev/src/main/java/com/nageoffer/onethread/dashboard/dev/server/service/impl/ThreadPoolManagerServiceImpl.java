@@ -126,7 +126,7 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
                                 each.setServiceName(config.getAppName());
                                 each.setDataId(config.getDataId());
                                 each.setGroup(config.getGroup());
-                                each.setInstancesCount(service.getCount());
+                                each.setInstanceCount(service.getCount());
                             });
 
                             threadPools.addAll(refresherProperties.getExecutors());
