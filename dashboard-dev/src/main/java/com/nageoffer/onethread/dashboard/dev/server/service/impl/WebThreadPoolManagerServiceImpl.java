@@ -127,7 +127,7 @@ public class WebThreadPoolManagerServiceImpl implements WebThreadPoolManagerServ
 
                             NacosServiceListRespDTO service = nacosProxyClient.getService(namespace, config.getAppName());
                             DashBoardConfigProperties.WebThreadPoolExecutorConfig webThreadPoolConfig = refresherProperties.getWeb();
-                            if (service == null || webThreadPoolConfig == null) {
+                            if (service == null || CollUtil.isEmpty(service.getServiceList()) || webThreadPoolConfig == null) {
                                 return;
                             }
 
