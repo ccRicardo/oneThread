@@ -40,6 +40,7 @@ import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolDetailRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolListReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ThreadPoolUpdateReqDTO;
 import com.nageoffer.onethread.dashboard.dev.server.service.ThreadPoolManagerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -73,7 +74,7 @@ public class ThreadPoolManagerController {
      * 更新线程池
      */
     @PutMapping("/api/onethread-dashboard/thread-pool")
-    public Result<Void> updateGlobalThreadPool(@RequestBody ThreadPoolUpdateReqDTO requestParam) {
+    public Result<Void> updateGlobalThreadPool(@RequestBody @Valid ThreadPoolUpdateReqDTO requestParam) {
         threadPoolManagerService.updateGlobalThreadPool(requestParam);
         return Results.success();
     }

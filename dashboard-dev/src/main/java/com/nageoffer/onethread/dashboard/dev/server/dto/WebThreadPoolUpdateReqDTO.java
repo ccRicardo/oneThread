@@ -34,6 +34,10 @@
 
 package com.nageoffer.onethread.dashboard.dev.server.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -72,21 +76,28 @@ public class WebThreadPoolUpdateReqDTO {
     /**
      * 核心线程数
      */
+    @Min(value = 1, message = "演示环境核心线程至少为1")
+    @Max(value = 1000, message = "演示环境核心线程不能超过24")
     private Integer corePoolSize;
 
     /**
      * 最大线程数
      */
+    @Min(value = 1, message = "演示环境最大线程至少为1")
+    @Max(value = 1000, message = "演示环境最大线程不能超过24")
     private Integer maximumPoolSize;
 
     /**
      * 线程空闲存活时间（单位：秒）
      */
+    @Min(value = 1, message = "空闲回收至少为1秒")
+    @Max(value = 10000, message = "空闲回收不能超过10000秒")
     private Long keepAliveTime;
 
     /**
      * 通知配置
      */
+    @Valid
     private NotifyConfig notify;
 
     @Data
@@ -97,6 +108,7 @@ public class WebThreadPoolUpdateReqDTO {
         /**
          * 接收人集合
          */
+        @Size(max = 64, message = "接收人长度不能超过64字符")
         private String receives;
     }
 }
