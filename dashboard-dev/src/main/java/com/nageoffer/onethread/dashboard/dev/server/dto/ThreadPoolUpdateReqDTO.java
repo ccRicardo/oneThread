@@ -81,15 +81,15 @@ public class ThreadPoolUpdateReqDTO {
     /**
      * 核心线程数
      */
-    @Min(value = 1, message = "演示环境核心线程至少为1")
-    @Max(value = 24, message = "演示环境核心线程不能超过24")
+    @Min(value = 1, message = "核心线程至少为1")
+    @Max(value = 24, message = "核心线程不能超过24")
     private Integer corePoolSize;
 
     /**
      * 最大线程数
      */
-    @Min(value = 1, message = "演示环境最大线程至少为1")
-    @Max(value = 24, message = "演示环境最大线程不能超过24")
+    @Min(value = 1, message = "最大线程至少为1")
+    @Max(value = 24, message = "最大线程不能超过24")
     private Integer maximumPoolSize;
 
     /**
