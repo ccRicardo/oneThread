@@ -42,7 +42,6 @@ spring:
   cloud:
     nacos:
       config:
-        server-addr: 127.0.0.1:8848
         username: nacos
         password: nacos
         file-extension: yaml
@@ -50,7 +49,7 @@ spring:
           - data-id: onethread-nacos-cloud-example${unique-name:}.yaml
             group: DEFAULT_GROUP
             refresh: true
-
+      server-addr: 127.0.0.1:8848
 # 开启 actuator endpoint 指标暴露
 management:
   endpoints:
