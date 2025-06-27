@@ -39,7 +39,6 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.net.Ipv4Util;
 import com.nageoffer.onethread.dashboard.dev.starter.dto.WebThreadPoolDashBoardDevRespDTO;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolBaseMetrics;
-import com.nageoffer.onethread.web.starter.core.WebThreadPoolConfig;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolState;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,15 +63,6 @@ public class WebThreadPoolService {
 
     @Value("${spring.profiles.active:UNKNOWN}")
     private String activeProfile;
-
-    /**
-     * 动态更新线程池的配置，如核心线程数、最大线程数和空闲线程存活时间。
-     *
-     * @param requestParam 新的线程池配置参数
-     */
-    public void updateThreadPool(WebThreadPoolConfig requestParam) {
-        webThreadPoolService.updateThreadPool(requestParam);
-    }
 
     /**
      * 获取线程池的轻量级运行指标（无锁，适合高频调用）

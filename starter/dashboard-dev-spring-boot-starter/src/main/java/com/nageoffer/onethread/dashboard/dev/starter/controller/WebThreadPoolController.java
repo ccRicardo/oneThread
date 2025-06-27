@@ -39,11 +39,8 @@ import com.nageoffer.onethread.dashboard.dev.starter.core.Results;
 import com.nageoffer.onethread.dashboard.dev.starter.dto.WebThreadPoolDashBoardDevRespDTO;
 import com.nageoffer.onethread.dashboard.dev.starter.service.WebThreadPoolService;
 import com.nageoffer.onethread.web.starter.core.WebThreadPoolBaseMetrics;
-import com.nageoffer.onethread.web.starter.core.WebThreadPoolConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -59,17 +56,17 @@ public class WebThreadPoolController {
 
     private final WebThreadPoolService webThreadPoolService;
 
-    @PutMapping("/web/thread-pool")
-    public Result<Void> updateWebThreadPool(@RequestBody WebThreadPoolConfig requestParam) {
-        webThreadPoolService.updateThreadPool(requestParam);
-        return Results.success();
-    }
-
+    /**
+     * 获取 Web 线程池的轻量级运行指标
+     */
     @GetMapping("/web/thread-pool/basic-metrics")
     public Result<WebThreadPoolBaseMetrics> getBasicMetrics() {
         return Results.success(webThreadPoolService.getBasicMetrics());
     }
 
+    /**
+     * 获取 Web 线程池的完整运行时状态
+     */
     @GetMapping("/web/thread-pool")
     public Result<WebThreadPoolDashBoardDevRespDTO> getRuntimeInfo() {
         return Results.success(webThreadPoolService.getRuntimeInfo());
