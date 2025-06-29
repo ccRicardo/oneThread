@@ -33,7 +33,7 @@ server:
 
 spring:
   application:
-    name: nacos-cloud-example
+    name: nacos-cloud-example${unique-name:}
   config:
     import: optional:nacos:onethread-nacos-cloud-example${unique-name:}.yaml
   profiles:
