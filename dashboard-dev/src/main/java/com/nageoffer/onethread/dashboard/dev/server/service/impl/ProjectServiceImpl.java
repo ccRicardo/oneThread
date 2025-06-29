@@ -36,6 +36,7 @@ package com.nageoffer.onethread.dashboard.dev.server.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.StrUtil;
 import com.nageoffer.onethread.dashboard.dev.server.config.OneThreadProperties;
 import com.nageoffer.onethread.dashboard.dev.server.dto.ProjectInfoRespDTO;
 import com.nageoffer.onethread.dashboard.dev.server.remote.client.NacosProxyClient;
@@ -72,37 +73,44 @@ public class ProjectServiceImpl implements ProjectService {
         List<String> namespaces = oneThreadProperties.getNamespaces();
         namespaces.forEach(namespace -> {
             List<NacosConfigRespDTO> nacosConfigResponse = nacosProxyClient.listConfig(namespace);
-            if (CollUtil.isNotEmpty(nacosConfigResponse)) {
-                nacosConfigResponse.forEach(config -> {
-                    NacosServiceListRespDTO serviceDetails = nacosProxyClient.getService(namespace, config.getAppName());
-
-                    // 此处应根据配置文件的类型进行判断，比如 YAML 或者 Properties，为了简化非核心流程，默认处理 YAML
-                    Yaml yaml = new Yaml();
-                    Map<String, Object> map = yaml.load(config.getContent());
-
-                    Map<String, Object> onethread = (Map<String, Object>) map.get("onethread");
-                    Object executorsObj = onethread.get("executors");
-
-                    int executorCount = 0;
-                    if (executorsObj instanceof List) {
-                        executorCount = ((List<?>) executorsObj).size();
-                    }
-
-                    NacosConfigDetailRespDTO configDetail = nacosProxyClient.getConfig(namespace, config.getDataId(), config.getGroup());
-
-                    projects.add(
-                            ProjectInfoRespDTO.builder()
-                                    .namespace(namespace)
-                                    .serviceName(config.getAppName())
-                                    .instanceCount(serviceDetails.getCount())
-                                    .threadPoolCount(executorCount)
-                                    .hasWebThreadPool(onethread.containsKey("web"))
-                                    .updateTime(DateUtil.formatDateTime(DateUtil.date(configDetail.getModifyTime())))
-                                    .build()
-                    );
-                });
-
+            if (CollUtil.isEmpty(nacosConfigResponse)) {
+                return;
             }
+            nacosConfigResponse
+                    .stream().filter(each -> StrUtil.isNotBlank(each.getAppName()))
+                    .forEach(config -> {
+                        // 此处应根据配置文件的类型进行判断，比如 YAML 或者 Properties，为了简化非核心流程，默认处理 YAML
+                        Yaml yaml = new Yaml();
+                        Map<String, Object> map;
+
+                        try {
+                            map = yaml.load(config.getContent());
+                        } catch (Exception e) {
+                            return;
+                        }
+
+                        Map<String, Object> onethread = (Map<String, Object>) map.get("onethread");
+                        Object executorsObj = onethread.get("executors");
+
+                        int executorCount = 0;
+                        if (executorsObj instanceof List) {
+                            executorCount = ((List<?>) executorsObj).size();
+                        }
+
+                        NacosConfigDetailRespDTO configDetail = nacosProxyClient.getConfig(namespace, config.getDataId(), config.getGroup());
+                        NacosServiceListRespDTO serviceDetails = nacosProxyClient.getService(namespace, config.getAppName());
+                        projects.add(
+                                ProjectInfoRespDTO.builder()
+                                        .namespace(namespace)
+                                        .serviceName(config.getAppName())
+                                        .instanceCount(serviceDetails.getCount())
+                                        .threadPoolCount(executorCount)
+                                        .hasWebThreadPool(onethread.containsKey("web"))
+                                        .updateTime(DateUtil.formatDateTime(DateUtil.date(configDetail.getModifyTime())))
+                                        .build()
+                        );
+                    });
+
         });
 
         return projects;
