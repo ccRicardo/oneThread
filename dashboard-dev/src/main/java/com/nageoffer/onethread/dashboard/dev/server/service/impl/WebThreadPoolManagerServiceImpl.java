@@ -108,10 +108,10 @@ public class WebThreadPoolManagerServiceImpl implements WebThreadPoolManagerServ
                 nacosConfigResponse
                         .stream()
                         .filter(each -> {
-                            if (StrUtil.isBlank(requestedServiceName) || StrUtil.isBlank(each.getAppName())) {
-                                return true;
+                            if (StrUtil.isBlank(each.getAppName())) {
+                                return false;
                             }
-                            return Objects.equals(each.getAppName(), requestedServiceName);
+                            return StrUtil.isBlank(requestedServiceName) || Objects.equals(each.getAppName(), requestedServiceName);
                         })
                         .forEach(config -> {
                             // 此处应根据配置文件的类型进行判断，比如 YAML 或者 Properties，为了简化非核心流程，默认处理 YAML
@@ -121,9 +121,14 @@ public class WebThreadPoolManagerServiceImpl implements WebThreadPoolManagerServ
                             ConfigurationPropertySource sources = new MapConfigurationPropertySource(configInfoMap);
                             Binder binder = new Binder(sources);
 
-                            DashBoardConfigProperties refresherProperties = binder
-                                    .bind("onethread", Bindable.of(DashBoardConfigProperties.class))
-                                    .orElseThrow(() -> new IllegalArgumentException("onethread config binding failed"));
+                            DashBoardConfigProperties refresherProperties;
+                            try {
+                                refresherProperties = binder
+                                        .bind("onethread", Bindable.of(DashBoardConfigProperties.class))
+                                        .orElseThrow(() -> new IllegalArgumentException("onethread config binding failed"));
+                            } catch (Exception e) {
+                                return;
+                            }
 
                             NacosServiceListRespDTO service = nacosProxyClient.getService(namespace, config.getAppName());
                             DashBoardConfigProperties.WebThreadPoolExecutorConfig webThreadPoolConfig = refresherProperties.getWeb();
@@ -133,9 +138,15 @@ public class WebThreadPoolManagerServiceImpl implements WebThreadPoolManagerServ
 
                             NacosServiceRespDTO nacosService = service.getServiceList().get(0);
                             String networkAddress = nacosService.getIp() + ":" + nacosService.getPort();
-                            String resultStr = HttpUtil.get("http://" + networkAddress + "/web/thread-pool");
-                            Result<WebThreadPoolStateRespDTO> result = JSON.parseObject(resultStr, new TypeReference<>() {
-                            });
+
+                            Result<WebThreadPoolStateRespDTO> result;
+                            try {
+                                String resultStr = HttpUtil.get("http://" + networkAddress + "/web/thread-pool", 1000);
+                                result = JSON.parseObject(resultStr, new TypeReference<>() {
+                                });
+                            } catch (Exception e) {
+                                return;
+                            }
                             String webContainerName = result.getData().getWebContainerName();
 
                             WebThreadPoolDetailRespDTO webThreadPool = WebThreadPoolDetailRespDTO.builder()
