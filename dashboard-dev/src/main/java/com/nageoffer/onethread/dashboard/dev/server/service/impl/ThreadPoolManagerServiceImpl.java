@@ -103,10 +103,10 @@ public class ThreadPoolManagerServiceImpl implements ThreadPoolManagerService {
                 nacosConfigResponse
                         .stream()
                         .filter(each -> {
-                            if (StrUtil.isBlank(requestedServiceName) || StrUtil.isBlank(each.getAppName())) {
-                                return true;
+                            if (StrUtil.isBlank(each.getAppName())) {
+                                return false;
                             }
-                            return Objects.equals(each.getAppName(), requestedServiceName);
+                            return StrUtil.isBlank(requestedServiceName) || Objects.equals(each.getAppName(), requestedServiceName);
                         })
                         .forEach(config -> {
                             // 此处应根据配置文件的类型进行判断，比如 YAML 或者 Properties，为了简化非核心流程，默认处理 YAML
