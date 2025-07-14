@@ -41,8 +41,8 @@ import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import com.nageoffer.onethread.spring.base.support.OneThreadBeanPostProcessor;
 import com.nageoffer.onethread.spring.base.support.SpringPropertiesLoader;
-import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 
 /**
@@ -52,7 +52,7 @@ import org.springframework.context.annotation.DependsOn;
  * 加项目群：早加入就是优势！500人内部项目群，分享的知识总有你需要的 <a href="https://t.zsxq.com/cw7b9" />
  * 开发时间：2025-04-23
  */
-@Configurable
+@Configuration
 public class OneThreadBaseConfiguration {
 
     @Bean
