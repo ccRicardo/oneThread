@@ -58,8 +58,7 @@ import org.springframework.context.annotation.Bean;
 public class ApolloAutoConfiguration {
 
     @Bean
-    public ApolloRefresherHandler apolloRefresherHandler(BootstrapConfigProperties properties,
-                                                         NotifierDispatcher notifierDispatcher) {
-        return new ApolloRefresherHandler(properties, notifierDispatcher);
+    public ApolloRefresherHandler apolloRefresherHandler(BootstrapConfigProperties properties) {
+        return new ApolloRefresherHandler(properties);
     }
 }

@@ -62,7 +62,6 @@ import java.util.Map;
 public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationRunner {
 
     protected final BootstrapConfigProperties properties;
-    protected final NotifierDispatcher notifierDispatcher;
 
     /**
      * 注册配置变更监听器，由子类实现具体逻辑

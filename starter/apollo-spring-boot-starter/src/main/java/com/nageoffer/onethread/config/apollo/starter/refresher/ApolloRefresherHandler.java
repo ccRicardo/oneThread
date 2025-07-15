@@ -55,8 +55,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j(topic = "OneThreadConfigRefresher")
 public class ApolloRefresherHandler extends AbstractDynamicThreadPoolRefresher {
 
-    public ApolloRefresherHandler(BootstrapConfigProperties properties, NotifierDispatcher notifierDispatcher) {
-        super(properties, notifierDispatcher);
+    public ApolloRefresherHandler(BootstrapConfigProperties properties) {
+        super(properties);
     }
 
     @SneakyThrows

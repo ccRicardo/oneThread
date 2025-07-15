@@ -61,9 +61,9 @@ public class NacosCloudRefresherHandler extends AbstractDynamicThreadPoolRefresh
 
     private ConfigService configService;
 
-    public NacosCloudRefresherHandler(BootstrapConfigProperties properties, NotifierDispatcher notifierDispatcher) {
-        super(properties, notifierDispatcher);
-        configService = ApplicationContextHolder.getBean(NacosConfigProperties.class).configServiceInstance();
+    public NacosCloudRefresherHandler(ConfigService configService, BootstrapConfigProperties properties) {
+        super(properties);
+        this.configService = configService;
     }
 
     public void registerListener() throws NacosException {

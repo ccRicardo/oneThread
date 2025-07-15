@@ -34,8 +34,8 @@
 
 package com.nageoffer.onethread.config.nacos.cloud.starter.configuration;
 
+import com.alibaba.cloud.nacos.NacosConfigManager;
 import com.nageoffer.onethread.config.nacos.cloud.starter.refresher.NacosCloudRefresherHandler;
-import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.spring.base.enable.MarkerConfiguration;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -56,8 +56,7 @@ import org.springframework.context.annotation.Bean;
 public class NacosCloudAutoConfiguration {
 
     @Bean
-    public NacosCloudRefresherHandler nacosCloudRefresherHandler(BootstrapConfigProperties properties,
-                                                                 NotifierDispatcher notifierDispatcher) {
-        return new NacosCloudRefresherHandler(properties, notifierDispatcher);
+    public NacosCloudRefresherHandler nacosCloudRefresherHandler(NacosConfigManager nacosConfigManager, BootstrapConfigProperties properties) {
+        return new NacosCloudRefresherHandler(nacosConfigManager.getConfigService(), properties);
     }
 }
