@@ -34,16 +34,13 @@
 
 package com.nageoffer.onethread.config.nacos.cloud.starter.refresher;
 
-import com.alibaba.cloud.nacos.NacosConfigProperties;
 import com.alibaba.nacos.api.config.ConfigService;
 import com.alibaba.nacos.api.config.listener.Listener;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.nageoffer.onethread.config.common.starter.refresher.AbstractDynamicThreadPoolRefresher;
 import com.nageoffer.onethread.core.executor.support.BlockingQueueTypeEnum;
-import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.core.toolkit.ThreadPoolExecutorBuilder;
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
-import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.Executor;

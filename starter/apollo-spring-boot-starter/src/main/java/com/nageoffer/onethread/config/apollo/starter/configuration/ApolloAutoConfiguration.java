@@ -35,7 +35,6 @@
 package com.nageoffer.onethread.config.apollo.starter.configuration;
 
 import com.nageoffer.onethread.config.apollo.starter.refresher.ApolloRefresherHandler;
-import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
 import com.nageoffer.onethread.spring.base.enable.MarkerConfiguration;
 import org.springframework.beans.factory.annotation.Configurable;

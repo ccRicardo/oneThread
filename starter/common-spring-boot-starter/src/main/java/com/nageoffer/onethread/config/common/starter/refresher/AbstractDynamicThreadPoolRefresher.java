@@ -35,7 +35,6 @@
 package com.nageoffer.onethread.config.common.starter.refresher;
 
 import com.nageoffer.onethread.core.config.BootstrapConfigProperties;
-import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.core.parser.ConfigParserHandler;
 import com.nageoffer.onethread.spring.base.support.ApplicationContextHolder;
 import lombok.RequiredArgsConstructor;
@@ -96,7 +95,10 @@ public abstract class AbstractDynamicThreadPoolRefresher implements ApplicationR
         Binder binder = new Binder(sources);
         BootstrapConfigProperties refresherProperties = binder.bind(BootstrapConfigProperties.PREFIX, Bindable.ofInstance(properties)).get();
 
-        // 发布配置文件观察变更事件，通知观察者们进行线程池检查和变更
+        // 发布线程池配置变更事件，触发所有监听器执行线程池参数对比与刷新操作
+        // 当前支持的监听器包括：
+        // - {@link com.nageoffer.onethread.config.common.starter.refresher.DynamicThreadPoolRefreshListener}
+        // - {@link com.nageoffer.onethread.web.starter.core.WebThreadPoolRefreshListener}
         ApplicationContextHolder.publishEvent(new ThreadPoolConfigUpdateEvent(this, refresherProperties));
     }
 }
