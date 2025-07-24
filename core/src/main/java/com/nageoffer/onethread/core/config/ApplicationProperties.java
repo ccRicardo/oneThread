@@ -34,7 +34,6 @@
 
 package com.nageoffer.onethread.core.config;
 
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -60,11 +59,4 @@ public class ApplicationProperties {
     @Getter
     @Setter
     private static String activeProfile;
-
-    /**
-     * 服务端口
-     */
-    @Getter
-    @Setter
-    private static String serverPort;
 }
