@@ -124,15 +124,33 @@ public class OneThreadExecutor extends ThreadPoolExecutor {
         this.awaitTerminationMillis = awaitTerminationMillis;
     }
 
+    /**
+     * 当前采用轻量级的 Lambda 静态代理方式实现增强，同时也支持使用基于 JDK 动态代理机制的拒绝策略替换方案
+     * <pre>
+     * RejectedExecutionHandler rejectedProxy = (RejectedExecutionHandler) Proxy
+     *         .newProxyInstance(
+     *                 handler.getClass().getClassLoader(),
+     *                 new Class[]{RejectedExecutionHandler.class},
+     *                 new RejectedProxyInvocationHandler(handler, rejectCount)
+     *         );
+     * </pre>
+     */
     @Override
     public void setRejectedExecutionHandler(RejectedExecutionHandler handler) {
-        RejectedExecutionHandler rejectedProxy = (RejectedExecutionHandler) Proxy
-                .newProxyInstance(
-                        handler.getClass().getClassLoader(),
-                        new Class[]{RejectedExecutionHandler.class},
-                        new RejectedProxyInvocationHandler(handler, rejectCount)
-                );
-        super.setRejectedExecutionHandler(rejectedProxy);
+        RejectedExecutionHandler handlerWrapper = new RejectedExecutionHandler() {
+            @Override
+            public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
+                rejectCount.incrementAndGet();
+                handler.rejectedExecution(r, executor);
+            }
+
+            @Override
+            public String toString() {
+                return handler.getClass().getSimpleName();
+            }
+        };
+
+        super.setRejectedExecutionHandler(handlerWrapper);
     }
 
     @Override
