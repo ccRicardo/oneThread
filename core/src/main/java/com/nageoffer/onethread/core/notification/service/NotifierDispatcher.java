@@ -58,35 +58,28 @@ public class NotifierDispatcher implements NotifierService {
     private static final Map<String, NotifierService> NOTIFIER_SERVICE_MAP = new HashMap<>();
 
     static {
+        // 在简单工厂中注册不同的通知实现
         NOTIFIER_SERVICE_MAP.put("DING", new DingTalkMessageService());
+        /**
+         * 后续可以轻松扩展其他通知渠道
+         * NOTIFIER_SERVICE_MAP.put("WECHAT", new WeChatMessageService());
+         * NOTIFIER_SERVICE_MAP.put("EMAIL", new EmailMessageService());
+         */
     }
 
     @Override
     public void sendChangeMessage(ThreadPoolConfigChangeDTO configChange) {
-        Optional<NotifierService> notifierService = Optional.ofNullable(BootstrapConfigProperties.getInstance().getNotifyPlatforms())
-                .map(BootstrapConfigProperties.NotifyPlatformsConfig::getPlatform)
-                .map(each -> NOTIFIER_SERVICE_MAP.get(each));
-        if (notifierService.isPresent()) {
-            notifierService.get().sendChangeMessage(configChange);
-        }
+        getNotifierService().ifPresent(service -> service.sendChangeMessage(configChange));
     }
 
     @Override
     public void sendWebChangeMessage(WebThreadPoolConfigChangeDTO configChange) {
-        Optional<NotifierService> notifierService = Optional.ofNullable(BootstrapConfigProperties.getInstance().getNotifyPlatforms())
-                .map(BootstrapConfigProperties.NotifyPlatformsConfig::getPlatform)
-                .map(each -> NOTIFIER_SERVICE_MAP.get(each));
-        if (notifierService.isPresent()) {
-            notifierService.get().sendWebChangeMessage(configChange);
-        }
+        getNotifierService().ifPresent(service -> service.sendWebChangeMessage(configChange));
     }
 
     @Override
     public void sendAlarmMessage(ThreadPoolAlarmNotifyDTO alarm) {
-        Optional<NotifierService> notifierService = Optional.ofNullable(BootstrapConfigProperties.getInstance().getNotifyPlatforms())
-                .map(BootstrapConfigProperties.NotifyPlatformsConfig::getPlatform)
-                .map(each -> NOTIFIER_SERVICE_MAP.get(each));
-        if (notifierService.isPresent()) {
+        getNotifierService().ifPresent(service -> {
             // 频率检查
             boolean allowSend = AlarmRateLimiter.allowAlarm(
                     alarm.getThreadPoolId(),
@@ -96,8 +89,18 @@ public class NotifierDispatcher implements NotifierService {
 
             // 满足频率发送告警
             if (allowSend) {
-                notifierService.get().sendAlarmMessage(alarm);
+                service.sendAlarmMessage(alarm.resolve());
             }
-        }
+        });
+    }
+
+    /**
+     * 根据配置获取对应的通知服务实现
+     * 简单工厂模式的核心方法
+     */
+    private Optional<NotifierService> getNotifierService() {
+        return Optional.ofNullable(BootstrapConfigProperties.getInstance().getNotifyPlatforms())
+                .map(BootstrapConfigProperties.NotifyPlatformsConfig::getPlatform)
+                .map(platform -> NOTIFIER_SERVICE_MAP.get(platform));
     }
 }

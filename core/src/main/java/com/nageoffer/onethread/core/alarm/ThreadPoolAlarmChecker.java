@@ -44,10 +44,10 @@ import com.nageoffer.onethread.core.notification.dto.ThreadPoolAlarmNotifyDTO;
 import com.nageoffer.onethread.core.notification.service.NotifierDispatcher;
 import com.nageoffer.onethread.core.toolkit.ThreadFactoryBuilder;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -178,41 +178,51 @@ public class ThreadPoolAlarmChecker {
         }
     }
 
-    @SneakyThrows
     private void sendAlarmMessage(String alarmType, ThreadPoolExecutorHolder holder) {
-        ThreadPoolExecutor executor = holder.getExecutor();
         ThreadPoolExecutorProperties properties = holder.getExecutorProperties();
-        BlockingQueue<?> queue = executor.getQueue();
+        String threadPoolId = holder.getThreadPoolId();
 
-        long rejectCount = -1L;
-        if (executor instanceof OneThreadExecutor) {
-            rejectCount = ((OneThreadExecutor) executor).getRejectCount().get();
-        }
-
-        int workQueueSize = queue.size(); // API 有锁，避免高频率调用
-        int remainingCapacity = queue.remainingCapacity(); // API 有锁，避免高频率调用
         ThreadPoolAlarmNotifyDTO alarm = ThreadPoolAlarmNotifyDTO.builder()
-                .applicationName(ApplicationProperties.getApplicationName())
-                .activeProfile(ApplicationProperties.getActiveProfile())
-                .identify(InetAddress.getLocalHost().getHostAddress())
                 .alarmType(alarmType)
-                .threadPoolId(holder.getThreadPoolId())
-                .corePoolSize(executor.getCorePoolSize())
-                .maximumPoolSize(executor.getMaximumPoolSize())
-                .activePoolSize(executor.getActiveCount())  // API 有锁，避免高频率调用
-                .currentPoolSize(executor.getPoolSize())  // API 有锁，避免高频率调用
-                .completedTaskCount(executor.getCompletedTaskCount())  // API 有锁，避免高频率调用
-                .largestPoolSize(executor.getLargestPoolSize())  // API 有锁，避免高频率调用
-                .workQueueName(queue.getClass().getSimpleName())
-                .workQueueSize(workQueueSize)
-                .workQueueRemainingCapacity(remainingCapacity)
-                .workQueueCapacity(workQueueSize + remainingCapacity)
-                .rejectedHandlerName(executor.getRejectedExecutionHandler().toString())
-                .rejectCount(rejectCount)
-                .receives(properties.getNotify().getReceives())
-                .currentTime(DateUtil.now())
+                .threadPoolId(threadPoolId)
                 .interval(properties.getNotify().getInterval())
                 .build();
+
+        alarm.setSupplier(() -> {
+            try {
+                alarm.setIdentify(InetAddress.getLocalHost().getHostAddress());
+            } catch (UnknownHostException e) {
+                log.warn("Error in obtaining HostAddress", e);
+            }
+
+            ThreadPoolExecutor executor = holder.getExecutor();
+            BlockingQueue<?> queue = executor.getQueue();
+
+            int size = queue.size();
+            int remaining = queue.remainingCapacity();
+            long rejectCount = (executor instanceof OneThreadExecutor)
+                    ? ((OneThreadExecutor) executor).getRejectCount().get()
+                    : -1L;
+
+            alarm.setCorePoolSize(executor.getCorePoolSize())
+                    .setMaximumPoolSize(executor.getMaximumPoolSize())
+                    .setActivePoolSize(executor.getActiveCount())  // API 有锁，避免高频率调用
+                    .setCurrentPoolSize(executor.getPoolSize()) // API 有锁，避免高频率调用
+                    .setCompletedTaskCount(executor.getCompletedTaskCount()) // API 有锁，避免高频率调用
+                    .setLargestPoolSize(executor.getLargestPoolSize()) // API 有锁，避免高频率调用
+                    .setWorkQueueName(queue.getClass().getSimpleName())
+                    .setWorkQueueSize(size)
+                    .setWorkQueueRemainingCapacity(remaining)
+                    .setWorkQueueCapacity(size + remaining)
+                    .setRejectedHandlerName(executor.getRejectedExecutionHandler().toString())
+                    .setRejectCount(rejectCount)
+                    .setCurrentTime(DateUtil.now())
+                    .setApplicationName(ApplicationProperties.getApplicationName())
+                    .setActiveProfile(ApplicationProperties.getActiveProfile())
+                    .setReceives(properties.getNotify().getReceives());
+            return alarm;
+        });
+
         notifierDispatcher.sendAlarmMessage(alarm);
     }
 }

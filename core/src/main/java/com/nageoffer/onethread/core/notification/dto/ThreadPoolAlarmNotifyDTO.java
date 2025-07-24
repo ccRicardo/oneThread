@@ -38,6 +38,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
+import lombok.experimental.Accessors;
+
+import java.util.function.Supplier;
 
 /**
  * 线程池运行时告警通知实体
@@ -50,6 +54,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Accessors(chain = true)
 public class ThreadPoolAlarmNotifyDTO {
 
     /**
@@ -151,4 +156,11 @@ public class ThreadPoolAlarmNotifyDTO {
      * 报警间隔，单位分钟
      */
     private Integer interval;
+
+    @ToString.Exclude
+    private transient Supplier<ThreadPoolAlarmNotifyDTO> supplier;
+
+    public ThreadPoolAlarmNotifyDTO resolve() {
+        return supplier != null ? supplier.get() : this;
+    }
 }
